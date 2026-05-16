@@ -1,6 +1,6 @@
 import { listCompanies } from '@/lib/data'
 import { DirectoryIsland } from '@/components/directory-island'
-import { ApiBanner } from '@/components/api-banner'
+import { CollapsibleApiBanner } from '@/components/api-banner'
 import { Footer } from '@/components/footer'
 import { Suspense } from 'react'
 import { NgoCardSkeleton } from '@/components/ngo-card'
@@ -109,6 +109,8 @@ export default async function Home() {
           </p>
         </div>
 
+        <CollapsibleApiBanner />
+
         <Suspense fallback={
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-8">
             {Array.from({ length: 6 }).map((_, i) => <NgoCardSkeleton key={i} />)}
@@ -118,7 +120,6 @@ export default async function Home() {
         </Suspense>
       </main>
 
-      <ApiBanner />
       <Footer />
     </div>
   )

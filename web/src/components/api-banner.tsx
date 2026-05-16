@@ -20,7 +20,7 @@ type ParamDef = {
 type Endpoint = {
   id: string
   label: string
-  path: string // uses {param} placeholders for path params
+  path: string
   params: ParamDef[]
 }
 
@@ -260,10 +260,10 @@ function AgentDocsCopy() {
 
   return (
     <div
-      className="flex items-center justify-between gap-4 rounded-lg px-4 py-3 border"
+      className="flex flex-col sm:flex-row sm:items-center gap-3 rounded-lg px-4 py-3 border"
       style={{ background: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
     >
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <p className="text-sm font-semibold text-[var(--color-fg)] leading-snug">
           Copy API reference for your AI agent
         </p>
@@ -273,7 +273,7 @@ function AgentDocsCopy() {
       </div>
       <button
         onClick={copy}
-        className="shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap"
+        className="flex items-center justify-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap w-full sm:w-auto"
         style={
           copied
             ? { background: 'rgba(34,197,94,0.15)', color: '#16a34a' }
@@ -351,9 +351,9 @@ function ApiTester() {
         <label className="block text-[10px] font-semibold uppercase tracking-widest text-[var(--color-fg-muted)] mb-1.5" style={{ fontFamily: 'var(--font-mono)' }}>
           Endpoint
         </label>
-        <div className="flex items-center gap-2 rounded-lg border border-[var(--color-border)] p-2" style={{ background: 'var(--color-bg)' }}>
+        <div className="flex items-center gap-2 rounded-lg border border-[var(--color-border)] p-2 overflow-hidden" style={{ background: 'var(--color-bg)' }}>
           <span
-            className="text-xs font-bold px-2 py-0.5 rounded"
+            className="text-xs font-bold px-2 py-0.5 rounded shrink-0"
             style={{ background: 'var(--color-accent)', color: 'var(--color-surface)', fontFamily: 'var(--font-mono)' }}
           >
             GET
@@ -361,7 +361,7 @@ function ApiTester() {
           <select
             value={endpointIdx}
             onChange={e => handleEndpointChange(Number(e.target.value))}
-            className="flex-1 text-sm bg-transparent outline-none cursor-pointer text-[var(--color-fg)]"
+            className="flex-1 min-w-0 text-sm bg-transparent outline-none cursor-pointer text-[var(--color-fg)]"
             style={{ fontFamily: 'var(--font-mono)' }}
           >
             {ENDPOINTS.map((ep, i) => (
@@ -372,7 +372,7 @@ function ApiTester() {
       </div>
 
       {/* Params */}
-      <div className="grid grid-cols-2 gap-2">
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
         {endpoint.params.map(param => (
           <div key={param.name}>
             <label className="block text-[10px] font-semibold text-[var(--color-fg-muted)] mb-1" style={{ fontFamily: 'var(--font-mono)' }}>
@@ -458,7 +458,7 @@ function ApiTester() {
 
       {/* Code snippet */}
       <div>
-        <div className="flex items-center gap-1 mb-2">
+        <div className="flex flex-wrap items-center gap-1 mb-2">
           <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-fg-muted)] mr-2" style={{ fontFamily: 'var(--font-mono)' }}>
             Code snippet
           </span>
@@ -553,80 +553,142 @@ function McpSection() {
   )
 }
 
-// ── Main export ───────────────────────────────────────────────────────────────
+// ── Shared banner footer ──────────────────────────────────────────────────────
 
-export function ApiBanner() {
+function BannerFooter() {
+  return (
+    <div className="px-6 py-4 border-t border-[var(--color-border)] space-y-3" style={{ background: 'var(--color-bg)' }}>
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <a
+          href="https://github.com/mfrashad/OpenNGO"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-sm font-semibold rounded-lg px-4 py-2 transition-opacity hover:opacity-85 text-center sm:text-left"
+          style={{ background: 'var(--color-accent)', color: 'var(--color-surface)' }}
+        >
+          ★ Contribute on GitHub
+        </a>
+        <span className="text-xs text-[var(--color-fg-muted)]">
+          Data is open — crowdsource fixes and additions.
+        </span>
+      </div>
+      <p className="text-xs text-[var(--color-fg-muted)] leading-relaxed">
+        <span className="font-medium text-[var(--color-fg)]">License notice:</span>{' '}
+        Data sourced from{' '}
+        <a href="https://www.wikiimpact.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--color-fg)] transition-colors">
+          wikiimpact.com
+        </a>{' '}
+        and licensed under{' '}
+        <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--color-fg)] transition-colors">
+          CC BY-NC 4.0
+        </a>
+        . Free for non-commercial use with attribution. For commercial use, contact{' '}
+        <a href="https://www.wikiimpact.com/contact" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--color-fg)] transition-colors">
+          WikiImpact
+        </a>
+        .
+      </p>
+    </div>
+  )
+}
+
+// ── Inner content (tabs + body) ───────────────────────────────────────────────
+
+function ApiBannerInner() {
   const [tab, setTab] = useState<'api' | 'mcp'>('api')
 
   return (
-    <section id="api" className="max-w-3xl mx-auto my-16 px-4 sm:px-6">
-      <div className="rounded-xl border border-[var(--color-border)] overflow-hidden" style={{ background: 'var(--color-surface)' }}>
-        {/* Header */}
-        <div className="px-6 pt-5 pb-0 border-b border-[var(--color-border)]">
-          <h2 className="font-bold text-xl text-[var(--color-fg)] mb-1" style={{ letterSpacing: '-0.02em' }}>
-            Build on top of this data.
-          </h2>
-          <p className="text-sm text-[var(--color-fg-muted)] mb-4">
-            Open, crowdsourced, free to use. No API key required.
-          </p>
-          {/* Tabs */}
-          <div className="flex gap-1">
-            {(['api', 'mcp'] as const).map(t => (
-              <button
-                key={t}
-                onClick={() => setTab(t)}
-                className="px-4 py-2 text-sm font-medium rounded-t-lg transition-colors -mb-px"
-                style={
-                  tab === t
-                    ? { background: 'var(--color-surface)', color: 'var(--color-accent)', borderTop: '1px solid var(--color-border)', borderLeft: '1px solid var(--color-border)', borderRight: '1px solid var(--color-border)', borderBottom: '1px solid var(--color-surface)' }
-                    : { color: 'var(--color-fg-muted)' }
-                }
-              >
-                {t === 'api' ? '⚡ REST API' : '🤖 MCP Server'}
-              </button>
-            ))}
-          </div>
-        </div>
-
-        {/* Tab body */}
-        <div className="p-6">
-          {tab === 'api' ? <ApiTester /> : <McpSection />}
-        </div>
-
-        {/* Footer */}
-        <div className="px-6 py-4 border-t border-[var(--color-border)] space-y-3" style={{ background: 'var(--color-bg)' }}>
-          <div className="flex items-center gap-4">
-            <a
-              href="https://github.com"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm font-semibold rounded-lg px-4 py-2 transition-opacity hover:opacity-85"
-              style={{ background: 'var(--color-accent)', color: 'var(--color-surface)' }}
+    <div className="rounded-xl border border-[var(--color-border)] overflow-hidden" style={{ background: 'var(--color-surface)' }}>
+      {/* Header */}
+      <div className="px-6 pt-5 pb-0 border-b border-[var(--color-border)]">
+        <h2 className="font-bold text-xl text-[var(--color-fg)] mb-1" style={{ letterSpacing: '-0.02em' }}>
+          Build on top of this data.
+        </h2>
+        <p className="text-sm text-[var(--color-fg-muted)] mb-4">
+          Open, crowdsourced, free to use. No API key required.
+        </p>
+        {/* Tabs */}
+        <div className="flex gap-1">
+          {(['api', 'mcp'] as const).map(t => (
+            <button
+              key={t}
+              onClick={() => setTab(t)}
+              className="px-4 py-2 text-sm font-medium rounded-t-lg transition-colors -mb-px"
+              style={
+                tab === t
+                  ? { background: 'var(--color-surface)', color: 'var(--color-accent)', borderTop: '1px solid var(--color-border)', borderLeft: '1px solid var(--color-border)', borderRight: '1px solid var(--color-border)', borderBottom: '1px solid var(--color-surface)' }
+                  : { color: 'var(--color-fg-muted)' }
+              }
             >
-              ★ Contribute on GitHub
-            </a>
-            <span className="text-xs text-[var(--color-fg-muted)]">
-              Data is open — crowdsource fixes and additions.
-            </span>
-          </div>
-          <p className="text-xs text-[var(--color-fg-muted)] leading-relaxed">
-            <span className="font-medium text-[var(--color-fg)]">License notice:</span>{' '}
-            Data sourced from{' '}
-            <a href="https://www.wikiimpact.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--color-fg)] transition-colors">
-              wikiimpact.com
-            </a>{' '}
-            and licensed under{' '}
-            <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--color-fg)] transition-colors">
-              CC BY-NC 4.0
-            </a>
-            . Free for non-commercial use with attribution. For commercial use, contact{' '}
-            <a href="https://www.wikiimpact.com/contact" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--color-fg)] transition-colors">
-              WikiImpact
-            </a>
-            .
-          </p>
+              {t === 'api' ? '⚡ REST API' : '🤖 MCP Server'}
+            </button>
+          ))}
         </div>
       </div>
+
+      {/* Tab body */}
+      <div className="p-4 sm:p-6">
+        {tab === 'api' ? <ApiTester /> : <McpSection />}
+      </div>
+
+      <BannerFooter />
+    </div>
+  )
+}
+
+// ── Collapsible version (for use above the directory) ────────────────────────
+
+export function CollapsibleApiBanner() {
+  const [open, setOpen] = useState(false)
+
+  return (
+    <div id="api" className="mb-6">
+      {/* Trigger */}
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-sm transition-colors"
+        style={{
+          background: open ? 'var(--color-surface)' : 'var(--color-bg)',
+          borderColor: open ? 'var(--color-border-strong)' : 'var(--color-border)',
+          borderBottomLeftRadius: open ? 0 : undefined,
+          borderBottomRightRadius: open ? 0 : undefined,
+        }}
+      >
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+          <span
+            className="text-[10px] font-bold px-2 py-0.5 rounded shrink-0"
+            style={{ background: 'var(--color-accent)', color: 'var(--color-surface)', fontFamily: 'var(--font-mono)' }}
+          >
+            API
+          </span>
+          <span className="font-semibold text-[var(--color-fg)] truncate">REST API & MCP Server</span>
+          <span className="text-xs text-[var(--color-fg-muted)] hidden sm:inline shrink-0">· No key required · Open data</span>
+        </div>
+        <svg
+          width="14" height="14" viewBox="0 0 14 14" fill="none"
+          className="shrink-0 transition-transform duration-200"
+          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', color: 'var(--color-fg-muted)' }}
+        >
+          <path d="M2 5l5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+      </button>
+
+      {/* Collapsible panel */}
+      {open && (
+        <div className="border border-t-0 border-[var(--color-border-strong)] rounded-b-xl overflow-hidden">
+          <ApiBannerInner />
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── Standalone version (kept for other pages) ─────────────────────────────────
+
+export function ApiBanner() {
+  return (
+    <section className="max-w-3xl mx-auto my-16 px-4 sm:px-6">
+      <ApiBannerInner />
     </section>
   )
 }

@@ -28,7 +28,7 @@ const ENDPOINTS: Endpoint[] = [
   {
     id: 'companies',
     label: 'List NGOs',
-    path: '/v1/companies',
+    path: '/api/v1/companies',
     params: [
       { name: 'q', type: 'text', placeholder: 'education' },
       { name: 'location', type: 'text', placeholder: 'kuala-lumpur' },
@@ -40,7 +40,7 @@ const ENDPOINTS: Endpoint[] = [
   {
     id: 'jobs',
     label: 'List volunteer roles',
-    path: '/v1/jobs',
+    path: '/api/v1/jobs',
     params: [
       { name: 'q', type: 'text', placeholder: 'teaching' },
       { name: 'location', type: 'text', placeholder: 'kuala-lumpur' },
@@ -50,7 +50,7 @@ const ENDPOINTS: Endpoint[] = [
   {
     id: 'listing',
     label: 'Get NGO by slug',
-    path: '/v1/listings/{slug}',
+    path: '/api/v1/listings/{slug}',
     params: [
       { name: 'slug', type: 'text', placeholder: 'kechara-soup-kitchen', required: true },
     ],
@@ -58,7 +58,7 @@ const ENDPOINTS: Endpoint[] = [
   {
     id: 'taxonomy',
     label: 'Taxonomy terms',
-    path: '/v1/taxonomies/{taxonomy}',
+    path: '/api/v1/taxonomies/{taxonomy}',
     params: [
       { name: 'taxonomy', type: 'select', options: ['location', 'sector', 'company-type'], required: true },
     ],
@@ -93,12 +93,12 @@ function buildSnippet(lang: SnippetLang, host: string, endpoint: Endpoint, value
 
 const AGENT_DOCS = `# Open NGO Directory — REST API Reference
 
-Base URL: https://open-ngo.vercel.app
+Base URL: https://openngo.my/api/v1
 No API key required. All endpoints return JSON.
 
 ## Endpoints
 
-### GET /v1/companies
+### GET /companies
 List Malaysian NGOs.
 
 Query params:
@@ -109,13 +109,13 @@ Query params:
 - limit      (number)  Results per page (default 24, max 100)
 - offset     (number)  Pagination offset (default 0)
 
-### GET /v1/jobs
-List volunteer roles. Same query params as /v1/companies.
+### GET /jobs
+List volunteer roles. Same query params as /companies.
 
-### GET /v1/listings/{slug}
+### GET /listings/{slug}
 Get a single NGO or job listing by its slug.
 
-### GET /v1/taxonomies/{taxonomy}
+### GET /taxonomies/{taxonomy}
 List all terms for a taxonomy. Use to discover valid filter values.
 taxonomy values: "location" | "sector" | "category" | "company-type"
 
@@ -142,11 +142,11 @@ taxonomy values: "location" | "sector" | "category" | "company-type"
 }
 
 ## Quick examples
-GET /v1/companies?q=education&location=kuala-lumpur&limit=5
-GET /v1/companies?category=refugees
-GET /v1/jobs?sector=non-profit-organisations
-GET /v1/listings/kechara-soup-kitchen
-GET /v1/taxonomies/category
+GET /companies?q=education&location=kuala-lumpur&limit=5
+GET /companies?category=refugees
+GET /jobs?sector=non-profit-organisations
+GET /listings/kechara-soup-kitchen
+GET /taxonomies/category
 
 ## License
 Data sourced from wikiimpact.com. Licensed CC BY-NC 4.0.
@@ -337,7 +337,7 @@ function ApiTester() {
     } finally {
       setLoading(false)
     }
-  }, [endpoint, values])
+  }, [endpoint, values, host])
 
   const snippet = buildSnippet(snippetLang, host, endpoint, values)
 

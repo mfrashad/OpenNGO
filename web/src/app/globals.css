@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg:           #faf4ed;
+  --color-surface:      #fffdf8;
+  --color-fg:           #1f1a17;
+  --color-fg-muted:     #6b5e54;
+  --color-accent:       #c96442;
+  --color-accent-hover: #b3572f;
+  --color-accent-soft:  #edd5c5;
+  --color-tan:          #d4b896;
+  --color-border:       #e7dccb;
+  --color-border-strong: #c4b59f;
+  --color-sidebar:      #f3ede3;
+
+  --font-display: "Plus Jakarta Sans", sans-serif;
+  --font-mono:    "JetBrains Mono", "Fira Mono", monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-display);
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Pucuk-rebung tile — very faint texture layer across the whole page */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background-image: url('/pucuk-rebung.svg');
+  background-size: 72px 72px;
+  background-repeat: repeat;
+  opacity: 0.035;
+  color: #1f1a17;
+}
+
+/* Ensure all page content sits above the texture */
+#__next, main, aside, header, footer, .above-texture {
+  position: relative;
+  z-index: 1;
+}

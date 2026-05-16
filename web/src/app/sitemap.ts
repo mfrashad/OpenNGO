@@ -1,0 +1,23 @@
+import type { MetadataRoute } from 'next'
+import { listCompanies, listJobs } from '@/lib/api'
+
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.buildforpublic.com'
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
+  const [companies, jobs] = await Promise.all([
+    listCompanies({ limit: 500 }),
+    listJobs({ limit: 500 }),
+  ])
+
+  const ngoRoutes: MetadataRoute.Sitemap = [...companies, ...jobs].map(item => ({
+    url: `${BASE_URL}/ngo/${item.slug}`,
+    lastModified: new Date(),
+    changeFrequency: 'weekly',
+    priority: 0.8,
+  }))
+
+  return [
+    { url: BASE_URL, lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
+    ...ngoRoutes,
+  ]
+}

@@ -1,0 +1,27 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+dist/
+*.egg-info/
+.python-version
+.env
+
+# Data — DB uploaded separately to Fly volume, images not tracked
+data/openngo.db
+data/openngo.db-shm
+data/openngo.db-wal
+data/images/
+data/export/
+
+# Node / Next.js
+web/node_modules/
+web/.next/
+web/.env.local
+web/tsconfig.tsbuildinfo
+
+# OS
+.DS_Store
+Thumbs.db

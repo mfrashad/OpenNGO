@@ -1,0 +1,45 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "openngo"
+version = "0.1.0"
+description = "Open NGO Directory — scraper + public API for Malaysian NGOs (data sourced from wikiimpact.com)"
+requires-python = ">=3.11"
+dependencies = [
+    "httpx[http2]>=0.27",
+    "selectolax>=0.3.21",
+    "sqlite-utils>=3.37",
+    "pydantic>=2.7",
+    "fastapi>=0.111",
+    "uvicorn[standard]>=0.30",
+    "tenacity>=8.3",
+    "tqdm>=4.66",
+    "click>=8.1",
+    "anyio>=4.4",
+    "fastmcp>=2.0",
+]
+
+[project.scripts]
+openngo = "wikiimpact.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/wikiimpact"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+asyncio_mode = "auto"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.0.3",
+    "pytest-asyncio>=1.3.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8",
+    "pytest-asyncio>=0.23",
+    "httpx>=0.27",
+]

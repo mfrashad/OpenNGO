@@ -1,0 +1,624 @@
+'use client'
+import { useState, useCallback } from 'react'
+
+// ── constants ────────────────────────────────────────────────────────────────
+
+const API_HOST = (process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8000/v1').replace(/\/v1.*$/, '')
+
+type ParamDef = {
+  name: string
+  type: 'text' | 'number' | 'select'
+  placeholder?: string
+  required?: boolean
+  options?: string[]
+}
+
+type Endpoint = {
+  id: string
+  label: string
+  path: string // uses {param} placeholders for path params
+  params: ParamDef[]
+}
+
+const ENDPOINTS: Endpoint[] = [
+  {
+    id: 'companies',
+    label: 'List NGOs',
+    path: '/v1/companies',
+    params: [
+      { name: 'q', type: 'text', placeholder: 'education' },
+      { name: 'location', type: 'text', placeholder: 'kuala-lumpur' },
+      { name: 'sector', type: 'text', placeholder: 'non-profit-organisations' },
+      { name: 'limit', type: 'number', placeholder: '6' },
+      { name: 'offset', type: 'number', placeholder: '0' },
+    ],
+  },
+  {
+    id: 'jobs',
+    label: 'List volunteer roles',
+    path: '/v1/jobs',
+    params: [
+      { name: 'q', type: 'text', placeholder: 'teaching' },
+      { name: 'location', type: 'text', placeholder: 'kuala-lumpur' },
+      { name: 'limit', type: 'number', placeholder: '6' },
+    ],
+  },
+  {
+    id: 'listing',
+    label: 'Get NGO by slug',
+    path: '/v1/listings/{slug}',
+    params: [
+      { name: 'slug', type: 'text', placeholder: 'kechara-soup-kitchen', required: true },
+    ],
+  },
+  {
+    id: 'taxonomy',
+    label: 'Taxonomy terms',
+    path: '/v1/taxonomies/{taxonomy}',
+    params: [
+      { name: 'taxonomy', type: 'select', options: ['location', 'sector', 'company-type'], required: true },
+    ],
+  },
+]
+
+function buildUrl(endpoint: Endpoint, values: Record<string, string>): string {
+  let path = endpoint.path
+  const query: string[] = []
+  for (const p of endpoint.params) {
+    const val = values[p.name]?.trim()
+    if (!val) continue
+    if (path.includes(`{${p.name}}`)) {
+      path = path.replace(`{${p.name}}`, encodeURIComponent(val))
+    } else {
+      query.push(`${p.name}=${encodeURIComponent(val)}`)
+    }
+  }
+  return `${API_HOST}${path}${query.length ? '?' + query.join('&') : ''}`
+}
+
+type SnippetLang = 'cURL' | 'Python' | 'Node.js'
+
+function buildSnippet(lang: SnippetLang, endpoint: Endpoint, values: Record<string, string>): string {
+  const url = buildUrl(endpoint, values)
+  if (lang === 'cURL') return `curl "${url}"`
+  if (lang === 'Python') return `import requests\n\nres = requests.get("${url}")\nprint(res.json())`
+  return `const res = await fetch("${url}");\nconst data = await res.json();\nconsole.log(data);`
+}
+
+// ── Agent-ready API docs ──────────────────────────────────────────────────────
+
+const AGENT_DOCS = `# Open NGO Directory — REST API Reference
+
+Base URL: https://openngo.buildforpublic.com
+No API key required. All endpoints return JSON.
+
+## Endpoints
+
+### GET /v1/companies
+List Malaysian NGOs.
+
+Query params:
+- q          (string)  Keyword search (name, description)
+- location   (string)  Location slug, e.g. "kuala-lumpur", "selangor"
+- sector     (string)  Sector slug, e.g. "non-profit-organisations"
+- category   (string)  Cause slug, e.g. "child-poverty", "refugees"
+- limit      (number)  Results per page (default 24, max 100)
+- offset     (number)  Pagination offset (default 0)
+
+### GET /v1/jobs
+List volunteer roles. Same query params as /v1/companies.
+
+### GET /v1/listings/{slug}
+Get a single NGO or job listing by its slug.
+
+### GET /v1/taxonomies/{taxonomy}
+List all terms for a taxonomy. Use to discover valid filter values.
+taxonomy values: "location" | "sector" | "category" | "company-type"
+
+## NGO object shape
+{
+  "slug": "kechara-soup-kitchen",
+  "name": "Kechara Soup Kitchen",
+  "kind": "company",             // "company" | "job"
+  "location": "Kuala Lumpur",
+  "tagline": "...",
+  "description": "...",
+  "logo_url": "https://...",
+  "banner_url": "https://...",
+  "website": "https://...",
+  "email": "info@example.org",
+  "phone": "+60 3-...",
+  "socials": { "instagram": "...", "facebook": "..." },
+  "registration_no": "PPM-xxx",
+  "taxonomies": [
+    { "taxonomy": "sector",   "term_slug": "non-profit-organisations", "term_label": "Non-profit Organisations" },
+    { "taxonomy": "category", "term_slug": "child-poverty",            "term_label": "Child Poverty" },
+    { "taxonomy": "location", "term_slug": "kuala-lumpur",             "term_label": "Kuala Lumpur" }
+  ]
+}
+
+## Quick examples
+GET /v1/companies?q=education&location=kuala-lumpur&limit=5
+GET /v1/companies?category=refugees
+GET /v1/jobs?sector=non-profit-organisations
+GET /v1/listings/kechara-soup-kitchen
+GET /v1/taxonomies/category
+
+## License
+Data sourced from wikiimpact.com. Licensed CC BY-NC 4.0.
+Free for non-commercial use with attribution.
+`.trim()
+
+// ── MCP agents ───────────────────────────────────────────────────────────────
+
+const MCP_JSON = JSON.stringify(
+  { mcpServers: { 'ngo-directory': { command: 'uv', args: ['run', 'wikiimpact', 'mcp'], cwd: '/path/to/wikiimpact' } } },
+  null, 2
+)
+
+type McpAgent = {
+  id: string
+  label: string
+  type: 'command' | 'json'
+  content: string
+  hint: string
+}
+
+const MCP_AGENTS: McpAgent[] = [
+  {
+    id: 'claude-code',
+    label: 'Claude Code',
+    type: 'command',
+    content: 'claude mcp add ngo-directory uv run wikiimpact mcp',
+    hint: 'Run from the wikiimpact project directory',
+  },
+  {
+    id: 'cursor',
+    label: 'Cursor',
+    type: 'json',
+    content: MCP_JSON,
+    hint: 'Add to .cursor/mcp.json',
+  },
+  {
+    id: 'claude-desktop',
+    label: 'Claude Desktop',
+    type: 'json',
+    content: MCP_JSON,
+    hint: 'Add to claude_desktop_config.json',
+  },
+  {
+    id: 'windsurf',
+    label: 'Windsurf',
+    type: 'json',
+    content: MCP_JSON,
+    hint: 'Add to ~/.codeium/windsurf/mcp_config.json',
+  },
+]
+
+// ── sub-components ───────────────────────────────────────────────────────────
+
+function CopyButton({ text, small }: { text: string; small?: boolean }) {
+  const [copied, setCopied] = useState(false)
+  const copy = () => {
+    navigator.clipboard.writeText(text).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2000)
+    })
+  }
+  return (
+    <button
+      onClick={copy}
+      className={`shrink-0 font-medium transition-colors ${small ? 'text-[10px] px-2 py-0.5 rounded' : 'text-xs px-2.5 py-1 rounded-md'}`}
+      style={{ background: 'var(--color-accent-soft)', color: 'var(--color-accent)' }}
+    >
+      {copied ? '✓' : 'Copy'}
+    </button>
+  )
+}
+
+function DarkCode({ children, copyText }: { children: string; copyText?: string }) {
+  return (
+    <div
+      className="relative rounded-lg p-4 text-xs font-mono leading-relaxed overflow-x-auto"
+      style={{ background: '#1c1917', color: '#e8d5c0' }}
+    >
+      <pre className="whitespace-pre-wrap break-all pr-8">{children}</pre>
+      {copyText !== undefined && (
+        <button
+          onClick={() => navigator.clipboard.writeText(copyText ?? children)}
+          className="absolute top-3 right-3 text-[#a89880] hover:text-[#e8d5c0] transition-colors"
+          title="Copy"
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <rect x="4" y="4" width="8" height="8" rx="1.5" stroke="currentColor" strokeWidth="1.2"/>
+            <path d="M2 10V2.5A.5.5 0 0 1 2.5 2H10" stroke="currentColor" strokeWidth="1.2" strokeLinecap="round"/>
+          </svg>
+        </button>
+      )}
+    </div>
+  )
+}
+
+// ── Agent docs copy ───────────────────────────────────────────────────────────
+
+function AgentDocsCopy() {
+  const [copied, setCopied] = useState(false)
+  const copy = () => {
+    navigator.clipboard.writeText(AGENT_DOCS).then(() => {
+      setCopied(true)
+      setTimeout(() => setCopied(false), 2500)
+    })
+  }
+
+  return (
+    <div
+      className="flex items-center justify-between gap-4 rounded-lg px-4 py-3 border"
+      style={{ background: 'var(--color-bg)', borderColor: 'var(--color-border)' }}
+    >
+      <div className="min-w-0">
+        <p className="text-sm font-semibold text-[var(--color-fg)] leading-snug">
+          Copy API reference for your AI agent
+        </p>
+        <p className="text-xs text-[var(--color-fg-muted)] mt-0.5 leading-snug">
+          Paste into Claude, ChatGPT, or any agent to give it full API context.
+        </p>
+      </div>
+      <button
+        onClick={copy}
+        className="shrink-0 flex items-center gap-1.5 px-3.5 py-2 text-sm font-semibold rounded-lg transition-colors whitespace-nowrap"
+        style={
+          copied
+            ? { background: 'rgba(34,197,94,0.15)', color: '#16a34a' }
+            : { background: 'var(--color-accent)', color: 'var(--color-surface)' }
+        }
+      >
+        {copied ? (
+          <>
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+              <path d="M2 7l3.5 3.5L11 3" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"/>
+            </svg>
+            Copied!
+          </>
+        ) : (
+          <>
+            <svg width="13" height="13" viewBox="0 0 13 13" fill="none">
+              <rect x="4" y="4" width="7" height="7" rx="1.2" stroke="currentColor" strokeWidth="1.3"/>
+              <path d="M2 9V2.5A.5.5 0 0 1 2.5 2H9" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round"/>
+            </svg>
+            Copy docs
+          </>
+        )}
+      </button>
+    </div>
+  )
+}
+
+// ── API Tester ───────────────────────────────────────────────────────────────
+
+function ApiTester() {
+  const [endpointIdx, setEndpointIdx] = useState(0)
+  const [values, setValues] = useState<Record<string, string>>({})
+  const [loading, setLoading] = useState(false)
+  const [status, setStatus] = useState<number | null>(null)
+  const [response, setResponse] = useState<string | null>(null)
+  const [snippetLang, setSnippetLang] = useState<SnippetLang>('cURL')
+
+  const endpoint = ENDPOINTS[endpointIdx]
+
+  const handleEndpointChange = (idx: number) => {
+    setEndpointIdx(idx)
+    setValues({})
+    setStatus(null)
+    setResponse(null)
+  }
+
+  const send = useCallback(async () => {
+    setLoading(true)
+    setStatus(null)
+    setResponse(null)
+    try {
+      const url = buildUrl(endpoint, values)
+      const res = await fetch(url)
+      setStatus(res.status)
+      const data = await res.json()
+      setResponse(JSON.stringify(data, null, 2))
+    } catch {
+      setStatus(0)
+      setResponse('Could not reach the API. Make sure the server is running on port 8000.')
+    } finally {
+      setLoading(false)
+    }
+  }, [endpoint, values])
+
+  const snippet = buildSnippet(snippetLang, endpoint, values)
+
+  return (
+    <div className="flex flex-col gap-4">
+      {/* Copy for AI agent */}
+      <AgentDocsCopy />
+
+      {/* Endpoint selector */}
+      <div>
+        <label className="block text-[10px] font-semibold uppercase tracking-widest text-[var(--color-fg-muted)] mb-1.5" style={{ fontFamily: 'var(--font-mono)' }}>
+          Endpoint
+        </label>
+        <div className="flex items-center gap-2 rounded-lg border border-[var(--color-border)] p-2" style={{ background: 'var(--color-bg)' }}>
+          <span
+            className="text-xs font-bold px-2 py-0.5 rounded"
+            style={{ background: 'var(--color-accent)', color: 'var(--color-surface)', fontFamily: 'var(--font-mono)' }}
+          >
+            GET
+          </span>
+          <select
+            value={endpointIdx}
+            onChange={e => handleEndpointChange(Number(e.target.value))}
+            className="flex-1 text-sm bg-transparent outline-none cursor-pointer text-[var(--color-fg)]"
+            style={{ fontFamily: 'var(--font-mono)' }}
+          >
+            {ENDPOINTS.map((ep, i) => (
+              <option key={ep.id} value={i}>{ep.label} — {ep.path}</option>
+            ))}
+          </select>
+        </div>
+      </div>
+
+      {/* Params */}
+      <div className="grid grid-cols-2 gap-2">
+        {endpoint.params.map(param => (
+          <div key={param.name}>
+            <label className="block text-[10px] font-semibold text-[var(--color-fg-muted)] mb-1" style={{ fontFamily: 'var(--font-mono)' }}>
+              {param.name}{param.required ? '' : ' '}
+              {!param.required && <span className="opacity-50">(optional)</span>}
+            </label>
+            {param.type === 'select' ? (
+              <select
+                value={values[param.name] ?? param.options?.[0] ?? ''}
+                onChange={e => setValues(v => ({ ...v, [param.name]: e.target.value }))}
+                className="w-full px-2.5 py-1.5 text-sm rounded-md border border-[var(--color-border)] outline-none text-[var(--color-fg)]"
+                style={{ background: 'var(--color-surface)', fontFamily: 'var(--font-mono)' }}
+              >
+                {param.options?.map(o => <option key={o} value={o}>{o}</option>)}
+              </select>
+            ) : (
+              <input
+                type={param.type === 'number' ? 'number' : 'text'}
+                placeholder={param.placeholder}
+                value={values[param.name] ?? ''}
+                onChange={e => setValues(v => ({ ...v, [param.name]: e.target.value }))}
+                className="w-full px-2.5 py-1.5 text-sm rounded-md border border-[var(--color-border)] outline-none text-[var(--color-fg)] placeholder:text-[var(--color-fg-muted)]"
+                style={{ background: 'var(--color-surface)', fontFamily: 'var(--font-mono)' }}
+              />
+            )}
+          </div>
+        ))}
+      </div>
+
+      {/* Send button */}
+      <button
+        onClick={send}
+        disabled={loading}
+        className="w-full py-2.5 text-sm font-semibold rounded-lg transition-opacity flex items-center justify-center gap-2"
+        style={{ background: 'var(--color-accent)', color: 'var(--color-surface)', opacity: loading ? 0.7 : 1 }}
+      >
+        {loading ? (
+          <svg className="animate-spin" width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <circle cx="7" cy="7" r="5.5" stroke="currentColor" strokeWidth="1.5" strokeDasharray="10 6"/>
+          </svg>
+        ) : (
+          <svg width="14" height="14" viewBox="0 0 14 14" fill="none">
+            <path d="M2 7h10M8 3l4 4-4 4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          </svg>
+        )}
+        {loading ? 'Sending…' : 'Send'}
+      </button>
+
+      {/* Response */}
+      {status !== null && (
+        <div>
+          <div className="flex items-center gap-2 mb-2">
+            <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-fg-muted)]" style={{ fontFamily: 'var(--font-mono)' }}>
+              Status
+            </span>
+            <span
+              className="text-xs font-bold px-2 py-0.5 rounded-full"
+              style={{
+                background: status >= 200 && status < 300 ? 'rgba(34,197,94,0.15)' : 'rgba(239,68,68,0.15)',
+                color: status >= 200 && status < 300 ? '#16a34a' : '#dc2626',
+              }}
+            >
+              {status === 0 ? 'ERR' : status}
+            </span>
+          </div>
+          <div
+            className="rounded-lg overflow-auto max-h-48"
+            style={{ background: '#1c1917' }}
+          >
+            <div className="flex items-center justify-between px-3 py-2 border-b border-[#2e2620]">
+              <span className="text-[10px] text-[#a89880]" style={{ fontFamily: 'var(--font-mono)' }}>Response</span>
+              {response && <CopyButton text={response} small />}
+            </div>
+            <pre
+              className="p-3 text-xs leading-relaxed overflow-x-auto whitespace-pre-wrap break-all"
+              style={{ color: '#e8d5c0', fontFamily: 'var(--font-mono)' }}
+            >
+              {response}
+            </pre>
+          </div>
+        </div>
+      )}
+
+      {/* Code snippet */}
+      <div>
+        <div className="flex items-center gap-1 mb-2">
+          <span className="text-[10px] font-semibold uppercase tracking-widest text-[var(--color-fg-muted)] mr-2" style={{ fontFamily: 'var(--font-mono)' }}>
+            Code snippet
+          </span>
+          {(['cURL', 'Python', 'Node.js'] as SnippetLang[]).map(lang => (
+            <button
+              key={lang}
+              onClick={() => setSnippetLang(lang)}
+              className="text-xs px-2.5 py-1 rounded-md transition-colors"
+              style={
+                snippetLang === lang
+                  ? { background: 'var(--color-accent)', color: 'var(--color-surface)' }
+                  : { background: 'var(--color-sidebar)', color: 'var(--color-fg-muted)', border: '1px solid var(--color-border)' }
+              }
+            >
+              {lang}
+            </button>
+          ))}
+        </div>
+        <DarkCode copyText={snippet}>{snippet}</DarkCode>
+      </div>
+    </div>
+  )
+}
+
+// ── MCP Section ──────────────────────────────────────────────────────────────
+
+function McpSection() {
+  const [agentIdx, setAgentIdx] = useState(0)
+  const agent = MCP_AGENTS[agentIdx]
+
+  return (
+    <div className="flex flex-col gap-4">
+      <p className="text-sm text-[var(--color-fg-muted)] leading-relaxed">
+        Connect any AI agent to this directory via the Model Context Protocol. Choose your agent below.
+      </p>
+
+      {/* Agent tabs */}
+      <div className="flex flex-wrap gap-1.5">
+        {MCP_AGENTS.map((a, i) => (
+          <button
+            key={a.id}
+            onClick={() => setAgentIdx(i)}
+            className="text-sm px-3 py-1.5 rounded-lg transition-colors"
+            style={
+              agentIdx === i
+                ? { background: 'var(--color-accent)', color: 'var(--color-surface)' }
+                : { background: 'var(--color-sidebar)', color: 'var(--color-fg)', border: '1px solid var(--color-border)' }
+            }
+          >
+            {a.label}
+          </button>
+        ))}
+      </div>
+
+      {/* Instruction */}
+      <div>
+        <p className="text-xs text-[var(--color-fg-muted)] mb-2">
+          {agent.type === 'command' ? 'Run in your terminal:' : agent.hint + ':'}
+        </p>
+        <DarkCode copyText={agent.content}>{agent.content}</DarkCode>
+        {agent.type === 'command' && (
+          <p className="text-[11px] text-[var(--color-fg-muted)] mt-1.5 pl-0.5">{agent.hint}</p>
+        )}
+      </div>
+
+      {/* Tools reminder */}
+      <div
+        className="rounded-lg p-3 border border-[var(--color-border)]"
+        style={{ background: 'var(--color-bg)' }}
+      >
+        <p className="text-xs font-semibold text-[var(--color-fg)] mb-1.5" style={{ fontFamily: 'var(--font-mono)' }}>
+          Available tools
+        </p>
+        <div className="space-y-1">
+          {[
+            ['search_ngos', 'Search by keyword, location, sector'],
+            ['get_ngo', 'Fetch a single NGO by slug'],
+            ['list_taxonomy', 'List locations, sectors, or company types'],
+          ].map(([name, desc]) => (
+            <div key={name} className="flex items-start gap-2">
+              <code
+                className="text-[11px] px-1.5 py-0.5 rounded shrink-0"
+                style={{ background: 'var(--color-accent-soft)', color: 'var(--color-accent)', fontFamily: 'var(--font-mono)' }}
+              >
+                {name}
+              </code>
+              <span className="text-xs text-[var(--color-fg-muted)]">{desc}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+// ── Main export ───────────────────────────────────────────────────────────────
+
+export function ApiBanner() {
+  const [tab, setTab] = useState<'api' | 'mcp'>('api')
+
+  return (
+    <section id="api" className="max-w-3xl mx-auto my-16 px-4 sm:px-6">
+      <div className="rounded-xl border border-[var(--color-border)] overflow-hidden" style={{ background: 'var(--color-surface)' }}>
+        {/* Header */}
+        <div className="px-6 pt-5 pb-0 border-b border-[var(--color-border)]">
+          <h2 className="font-bold text-xl text-[var(--color-fg)] mb-1" style={{ letterSpacing: '-0.02em' }}>
+            Build on top of this data.
+          </h2>
+          <p className="text-sm text-[var(--color-fg-muted)] mb-4">
+            Open, crowdsourced, free to use. No API key required.
+          </p>
+          {/* Tabs */}
+          <div className="flex gap-1">
+            {(['api', 'mcp'] as const).map(t => (
+              <button
+                key={t}
+                onClick={() => setTab(t)}
+                className="px-4 py-2 text-sm font-medium rounded-t-lg transition-colors -mb-px"
+                style={
+                  tab === t
+                    ? { background: 'var(--color-surface)', color: 'var(--color-accent)', borderTop: '1px solid var(--color-border)', borderLeft: '1px solid var(--color-border)', borderRight: '1px solid var(--color-border)', borderBottom: '1px solid var(--color-surface)' }
+                    : { color: 'var(--color-fg-muted)' }
+                }
+              >
+                {t === 'api' ? '⚡ REST API' : '🤖 MCP Server'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {/* Tab body */}
+        <div className="p-6">
+          {tab === 'api' ? <ApiTester /> : <McpSection />}
+        </div>
+
+        {/* Footer */}
+        <div className="px-6 py-4 border-t border-[var(--color-border)] space-y-3" style={{ background: 'var(--color-bg)' }}>
+          <div className="flex items-center gap-4">
+            <a
+              href="https://github.com"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-sm font-semibold rounded-lg px-4 py-2 transition-opacity hover:opacity-85"
+              style={{ background: 'var(--color-accent)', color: 'var(--color-surface)' }}
+            >
+              ★ Contribute on GitHub
+            </a>
+            <span className="text-xs text-[var(--color-fg-muted)]">
+              Data is open — crowdsource fixes and additions.
+            </span>
+          </div>
+          <p className="text-xs text-[var(--color-fg-muted)] leading-relaxed">
+            <span className="font-medium text-[var(--color-fg)]">License notice:</span>{' '}
+            Data sourced from{' '}
+            <a href="https://www.wikiimpact.com" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--color-fg)] transition-colors">
+              wikiimpact.com
+            </a>{' '}
+            and licensed under{' '}
+            <a href="https://creativecommons.org/licenses/by-nc/4.0/" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--color-fg)] transition-colors">
+              CC BY-NC 4.0
+            </a>
+            . Free for non-commercial use with attribution. For commercial use, contact{' '}
+            <a href="https://www.wikiimpact.com/contact" target="_blank" rel="noopener noreferrer" className="underline underline-offset-2 hover:text-[var(--color-fg)] transition-colors">
+              WikiImpact
+            </a>
+            .
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}

@@ -1,4 +1,4 @@
-import { listCompanies } from '@/lib/api'
+import { listCompanies } from '@/lib/data'
 import { DirectoryIsland } from '@/components/directory-island'
 import { ApiBanner } from '@/components/api-banner'
 import { Footer } from '@/components/footer'

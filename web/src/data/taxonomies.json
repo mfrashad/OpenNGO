@@ -1,0 +1,422 @@
+{
+  "job-qualification": [
+    {
+      "term_slug": "bachelor-degree",
+      "term_label": "Bachelor degree"
+    },
+    {
+      "term_slug": "certificate",
+      "term_label": "Certificate"
+    },
+    {
+      "term_slug": "diploma",
+      "term_label": "Diploma"
+    },
+    {
+      "term_slug": "doctorate-degree",
+      "term_label": "Doctorate Degree"
+    },
+    {
+      "term_slug": "masters-degree",
+      "term_label": "Master's Degree"
+    },
+    {
+      "term_slug": "none",
+      "term_label": "Not Required"
+    }
+  ],
+  "job-vacancy-type": [
+    {
+      "term_slug": "freelance",
+      "term_label": "Freelance"
+    },
+    {
+      "term_slug": "full-time",
+      "term_label": "Full time"
+    },
+    {
+      "term_slug": "internship",
+      "term_label": "Internship"
+    },
+    {
+      "term_slug": "part-time",
+      "term_label": "Part time"
+    },
+    {
+      "term_slug": "temporary",
+      "term_label": "Temporary"
+    },
+    {
+      "term_slug": "volunteer",
+      "term_label": "Volunteer"
+    }
+  ],
+  "company-type": [
+    {
+      "term_slug": "cso",
+      "term_label": "Civil Society Organisations (CSO)"
+    },
+    {
+      "term_slug": "community-organisation",
+      "term_label": "Community Organisation"
+    },
+    {
+      "term_slug": "foundation",
+      "term_label": "Foundation"
+    },
+    {
+      "term_slug": "government-organisation",
+      "term_label": "Government Organisation"
+    },
+    {
+      "term_slug": "impact-companies",
+      "term_label": "Impact Companies"
+    },
+    {
+      "term_slug": "ngo",
+      "term_label": "Non-Governmental Organisation (NGO)"
+    },
+    {
+      "term_slug": "non-profit",
+      "term_label": "Non-profit Organisations"
+    },
+    {
+      "term_slug": "research-institutions",
+      "term_label": "Research Institutions"
+    },
+    {
+      "term_slug": "social-enterprise",
+      "term_label": "Social Enterprise"
+    }
+  ],
+  "location": [
+    {
+      "term_slug": "johor",
+      "term_label": "Johor"
+    },
+    {
+      "term_slug": "kelantan",
+      "term_label": "Kelantan"
+    },
+    {
+      "term_slug": "kuala-lumpur",
+      "term_label": "Kuala Lumpur"
+    },
+    {
+      "term_slug": "labuan",
+      "term_label": "Labuan"
+    },
+    {
+      "term_slug": "melaka",
+      "term_label": "Melaka"
+    },
+    {
+      "term_slug": "anywhere-in-malaysia",
+      "term_label": "Nationwide"
+    },
+    {
+      "term_slug": "negeri-sembilan",
+      "term_label": "Negeri Sembilan"
+    },
+    {
+      "term_slug": "pahang",
+      "term_label": "Pahang"
+    },
+    {
+      "term_slug": "penang",
+      "term_label": "Penang"
+    },
+    {
+      "term_slug": "sabah",
+      "term_label": "Sabah"
+    },
+    {
+      "term_slug": "sarawak",
+      "term_label": "Sarawak"
+    },
+    {
+      "term_slug": "selangor",
+      "term_label": "Selangor"
+    },
+    {
+      "term_slug": "terengganu",
+      "term_label": "Terengganu"
+    }
+  ],
+  "category": [
+    {
+      "term_slug": "affordable-clean-energy",
+      "term_label": "Affordable & Clean Energy"
+    },
+    {
+      "term_slug": "ageing",
+      "term_label": "Ageing"
+    },
+    {
+      "term_slug": "animal-abuse",
+      "term_label": "Animal Abuse"
+    },
+    {
+      "term_slug": "animal-conservation",
+      "term_label": "Animal Conservation"
+    },
+    {
+      "term_slug": "animal-welfare",
+      "term_label": "Animal Welfare"
+    },
+    {
+      "term_slug": "art-culture",
+      "term_label": "Art & Culture"
+    },
+    {
+      "term_slug": "changemakers",
+      "term_label": "Changemakers"
+    },
+    {
+      "term_slug": "child-marriage",
+      "term_label": "Child Marriage"
+    },
+    {
+      "term_slug": "child-poverty",
+      "term_label": "Child Poverty"
+    },
+    {
+      "term_slug": "children",
+      "term_label": "Children"
+    },
+    {
+      "term_slug": "childrens-rights",
+      "term_label": "Children's Rights"
+    },
+    {
+      "term_slug": "climate-change",
+      "term_label": "Climate Change"
+    },
+    {
+      "term_slug": "corporate-social-responsibility",
+      "term_label": "Corporate Social Responsibility"
+    },
+    {
+      "term_slug": "depression-anxiety",
+      "term_label": "Depression & Anxiety"
+    },
+    {
+      "term_slug": "design",
+      "term_label": "Design"
+    },
+    {
+      "term_slug": "development",
+      "term_label": "Development"
+    },
+    {
+      "term_slug": "digital-divide",
+      "term_label": "Digital Divide"
+    },
+    {
+      "term_slug": "digital-inclusivity",
+      "term_label": "Digital Inclusivity"
+    },
+    {
+      "term_slug": "digital-platforms-for-good",
+      "term_label": "Digital Platforms For Good"
+    },
+    {
+      "term_slug": "disabilities",
+      "term_label": "Disabilities"
+    },
+    {
+      "term_slug": "economic-empowerment",
+      "term_label": "Economic Empowerment"
+    },
+    {
+      "term_slug": "education",
+      "term_label": "Education"
+    },
+    {
+      "term_slug": "employment-growth",
+      "term_label": "Employment & Growth"
+    },
+    {
+      "term_slug": "end-poverty",
+      "term_label": "End Poverty"
+    },
+    {
+      "term_slug": "environment",
+      "term_label": "Environment"
+    },
+    {
+      "term_slug": "environmental-innovations",
+      "term_label": "Environmental Innovations"
+    },
+    {
+      "term_slug": "equality",
+      "term_label": "Equality"
+    },
+    {
+      "term_slug": "financial-literacy",
+      "term_label": "Financial Literacy"
+    },
+    {
+      "term_slug": "food-nutrition",
+      "term_label": "Food & Nutrition"
+    },
+    {
+      "term_slug": "food-security",
+      "term_label": "Food Security"
+    },
+    {
+      "term_slug": "food-waste",
+      "term_label": "Food Waste"
+    },
+    {
+      "term_slug": "foundations",
+      "term_label": "Foundations"
+    },
+    {
+      "term_slug": "health-wellbeing",
+      "term_label": "Health & Wellbeing"
+    },
+    {
+      "term_slug": "homelessness",
+      "term_label": "Homelessness"
+    },
+    {
+      "term_slug": "hospice-care",
+      "term_label": "Hospice Care"
+    },
+    {
+      "term_slug": "hunger",
+      "term_label": "Hunger"
+    },
+    {
+      "term_slug": "indigenous",
+      "term_label": "Indigenous"
+    },
+    {
+      "term_slug": "learning-disability",
+      "term_label": "Learning Disability"
+    },
+    {
+      "term_slug": "marketing",
+      "term_label": "Marketing"
+    },
+    {
+      "term_slug": "mental-disability",
+      "term_label": "Mental Disability"
+    },
+    {
+      "term_slug": "mental-health",
+      "term_label": "Mental Health"
+    },
+    {
+      "term_slug": "migrants",
+      "term_label": "Migrants"
+    },
+    {
+      "term_slug": "migration",
+      "term_label": "Migration"
+    },
+    {
+      "term_slug": "ngo",
+      "term_label": "NGO"
+    },
+    {
+      "term_slug": "natural-disasters",
+      "term_label": "Natural Disasters"
+    },
+    {
+      "term_slug": "orang-asal",
+      "term_label": "Orang Asal"
+    },
+    {
+      "term_slug": "orang-asli",
+      "term_label": "Orang Asli"
+    },
+    {
+      "term_slug": "orphans",
+      "term_label": "Orphans"
+    },
+    {
+      "term_slug": "physical-disability",
+      "term_label": "Physical Disability"
+    },
+    {
+      "term_slug": "project-manager",
+      "term_label": "Project manager"
+    },
+    {
+      "term_slug": "quality-education",
+      "term_label": "Quality Education"
+    },
+    {
+      "term_slug": "refugees",
+      "term_label": "Refugees"
+    },
+    {
+      "term_slug": "research-think-tank",
+      "term_label": "Research / Think Tank"
+    },
+    {
+      "term_slug": "rural-poor",
+      "term_label": "Rural Poor"
+    },
+    {
+      "term_slug": "single-mothers",
+      "term_label": "Single Mothers"
+    },
+    {
+      "term_slug": "social-enterprise-changemakers",
+      "term_label": "Social Enterprise"
+    },
+    {
+      "term_slug": "social-protection-economic-empowerment-2",
+      "term_label": "Social Protection"
+    },
+    {
+      "term_slug": "social-startups",
+      "term_label": "Social Startups"
+    },
+    {
+      "term_slug": "stateless-undocumented",
+      "term_label": "Stateless / Undocumented"
+    },
+    {
+      "term_slug": "tech-innovations",
+      "term_label": "Tech Innovations"
+    },
+    {
+      "term_slug": "upskilling",
+      "term_label": "Upskilling"
+    },
+    {
+      "term_slug": "urban-poor",
+      "term_label": "Urban Poor"
+    },
+    {
+      "term_slug": "w-a-s-h",
+      "term_label": "W.A.S.H"
+    },
+    {
+      "term_slug": "women-family",
+      "term_label": "Women & Family"
+    },
+    {
+      "term_slug": "women-empowerment",
+      "term_label": "Women Empowerment"
+    },
+    {
+      "term_slug": "womens-right",
+      "term_label": "Women's Right"
+    },
+    {
+      "term_slug": "youth",
+      "term_label": "Youth"
+    }
+  ],
+  "news-type": [
+    {
+      "term_slug": "fundraiser",
+      "term_label": "Fundraiser"
+    }
+  ]
+}

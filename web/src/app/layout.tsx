@@ -3,7 +3,7 @@ import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { SidebarContent, MobileSidebarDrawer } from '@/components/sidebar'
 import { AppShell } from '@/components/app-shell'
-import { listTaxonomy } from '@/lib/api'
+import { listTaxonomy } from '@/lib/data'
 
 const jakarta = Plus_Jakarta_Sans({
   variable: '--font-display',

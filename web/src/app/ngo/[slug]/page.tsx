@@ -1,4 +1,4 @@
-import { getListing } from '@/lib/api'
+import { getListing } from '@/lib/data'
 import { notFound } from 'next/navigation'
 import type { Metadata } from 'next'
 import { Footer } from '@/components/footer'

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from 'next'
-import { listCompanies, listJobs } from '@/lib/api'
+import { listCompanies, listJobs } from '@/lib/data'
 
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.buildforpublic.com'
 

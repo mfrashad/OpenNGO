@@ -22,6 +22,8 @@ web/.next/
 web/.env.local
 web/tsconfig.tsbuildinfo
 
+# JSON data is in web/src/data/ — do NOT ignore it (it's needed for the build)
+
 # OS
 .DS_Store
 Thumbs.db

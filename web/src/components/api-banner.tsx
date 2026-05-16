@@ -643,9 +643,9 @@ export function CollapsibleApiBanner() {
 
   useEffect(() => {
     if (window.location.hash === '#api') setOpen(true)
-    const onHashChange = () => { if (window.location.hash === '#api') setOpen(true) }
-    window.addEventListener('hashchange', onHashChange)
-    return () => window.removeEventListener('hashchange', onHashChange)
+    const handler = () => { setOpen(true); document.getElementById('api')?.scrollIntoView({ behavior: 'smooth' }) }
+    window.addEventListener('open-api-panel', handler)
+    return () => window.removeEventListener('open-api-panel', handler)
   }, [])
 
   return (
@@ -697,5 +697,19 @@ export function ApiBanner() {
     <section className="max-w-3xl mx-auto my-16 px-4 sm:px-6">
       <ApiBannerInner />
     </section>
+  )
+}
+
+// ── Link that opens the collapsible panel ─────────────────────────────────────
+
+export function ApiPanelLink({ children, className, style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+  const handleClick = (e: React.MouseEvent) => {
+    e.preventDefault()
+    window.dispatchEvent(new CustomEvent('open-api-panel'))
+  }
+  return (
+    <a href="#api" onClick={handleClick} className={className} style={style}>
+      {children}
+    </a>
   )
 }

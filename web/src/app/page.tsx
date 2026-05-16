@@ -1,6 +1,6 @@
 import { listCompanies } from '@/lib/data'
 import { DirectoryIsland } from '@/components/directory-island'
-import { CollapsibleApiBanner } from '@/components/api-banner'
+import { CollapsibleApiBanner, ApiPanelLink } from '@/components/api-banner'
 import { Footer } from '@/components/footer'
 import { Suspense } from 'react'
 import { NgoCardSkeleton } from '@/components/ngo-card'
@@ -103,9 +103,9 @@ export default async function Home() {
             <strong className="font-semibold text-[var(--color-fg)]">190 NGOs</strong> and{' '}
             <strong className="font-semibold text-[var(--color-fg)]">730 volunteer roles</strong>.
             Free to search, free to build on.{' '}
-            <a href="#api" className="underline underline-offset-2 hover:text-[var(--color-fg)] transition-colors" style={{ color: 'var(--color-accent)' }}>
+            <ApiPanelLink className="underline underline-offset-2 hover:text-[var(--color-fg)] transition-colors" style={{ color: 'var(--color-accent)' }}>
               API + MCP →
-            </a>
+            </ApiPanelLink>
           </p>
         </div>
 

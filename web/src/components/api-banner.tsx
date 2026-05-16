@@ -1,9 +1,13 @@
 'use client'
-import { useState, useCallback } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 
-// ── constants ────────────────────────────────────────────────────────────────
+// ── host — dynamic, reads window.location.origin after hydration ─────────────
 
-const API_HOST = (process.env.NEXT_PUBLIC_API_BASE_URL ?? 'http://localhost:8000/v1').replace(/\/v1.*$/, '')
+function useHost() {
+  const [host, setHost] = useState('')
+  useEffect(() => { setHost(window.location.origin) }, [])
+  return host
+}
 
 type ParamDef = {
   name: string
@@ -61,7 +65,7 @@ const ENDPOINTS: Endpoint[] = [
   },
 ]
 
-function buildUrl(endpoint: Endpoint, values: Record<string, string>): string {
+function buildUrl(host: string, endpoint: Endpoint, values: Record<string, string>): string {
   let path = endpoint.path
   const query: string[] = []
   for (const p of endpoint.params) {
@@ -73,13 +77,13 @@ function buildUrl(endpoint: Endpoint, values: Record<string, string>): string {
       query.push(`${p.name}=${encodeURIComponent(val)}`)
     }
   }
-  return `${API_HOST}${path}${query.length ? '?' + query.join('&') : ''}`
+  return `${host}${path}${query.length ? '?' + query.join('&') : ''}`
 }
 
 type SnippetLang = 'cURL' | 'Python' | 'Node.js'
 
-function buildSnippet(lang: SnippetLang, endpoint: Endpoint, values: Record<string, string>): string {
-  const url = buildUrl(endpoint, values)
+function buildSnippet(lang: SnippetLang, host: string, endpoint: Endpoint, values: Record<string, string>): string {
+  const url = buildUrl(host, endpoint, values)
   if (lang === 'cURL') return `curl "${url}"`
   if (lang === 'Python') return `import requests\n\nres = requests.get("${url}")\nprint(res.json())`
   return `const res = await fetch("${url}");\nconst data = await res.json();\nconsole.log(data);`
@@ -89,7 +93,7 @@ function buildSnippet(lang: SnippetLang, endpoint: Endpoint, values: Record<stri
 
 const AGENT_DOCS = `# Open NGO Directory — REST API Reference
 
-Base URL: https://openngo.buildforpublic.com
+Base URL: https://open-ngo.vercel.app
 No API key required. All endpoints return JSON.
 
 ## Endpoints
@@ -151,16 +155,11 @@ Free for non-commercial use with attribution.
 
 // ── MCP agents ───────────────────────────────────────────────────────────────
 
-const MCP_JSON = JSON.stringify(
-  { mcpServers: { 'ngo-directory': { command: 'uv', args: ['run', 'wikiimpact', 'mcp'], cwd: '/path/to/wikiimpact' } } },
-  null, 2
-)
-
 type McpAgent = {
   id: string
   label: string
   type: 'command' | 'json'
-  content: string
+  content: (host: string) => string
   hint: string
 }
 
@@ -169,28 +168,37 @@ const MCP_AGENTS: McpAgent[] = [
     id: 'claude-code',
     label: 'Claude Code',
     type: 'command',
-    content: 'claude mcp add ngo-directory uv run wikiimpact mcp',
-    hint: 'Run from the wikiimpact project directory',
+    content: (host) => `claude mcp add ngo-directory --transport http ${host}/api/mcp`,
+    hint: 'Run in your terminal',
   },
   {
     id: 'cursor',
     label: 'Cursor',
     type: 'json',
-    content: MCP_JSON,
+    content: (host) => JSON.stringify(
+      { mcpServers: { 'ngo-directory': { url: `${host}/api/mcp` } } },
+      null, 2
+    ),
     hint: 'Add to .cursor/mcp.json',
   },
   {
     id: 'claude-desktop',
     label: 'Claude Desktop',
     type: 'json',
-    content: MCP_JSON,
+    content: (host) => JSON.stringify(
+      { mcpServers: { 'ngo-directory': { url: `${host}/api/mcp` } } },
+      null, 2
+    ),
     hint: 'Add to claude_desktop_config.json',
   },
   {
     id: 'windsurf',
     label: 'Windsurf',
     type: 'json',
-    content: MCP_JSON,
+    content: (host) => JSON.stringify(
+      { mcpServers: { 'ngo-directory': { url: `${host}/api/mcp` } } },
+      null, 2
+    ),
     hint: 'Add to ~/.codeium/windsurf/mcp_config.json',
   },
 ]
@@ -296,6 +304,7 @@ function AgentDocsCopy() {
 // ── API Tester ───────────────────────────────────────────────────────────────
 
 function ApiTester() {
+  const host = useHost()
   const [endpointIdx, setEndpointIdx] = useState(0)
   const [values, setValues] = useState<Record<string, string>>({})
   const [loading, setLoading] = useState(false)
@@ -317,20 +326,20 @@ function ApiTester() {
     setStatus(null)
     setResponse(null)
     try {
-      const url = buildUrl(endpoint, values)
+      const url = buildUrl(host, endpoint, values)
       const res = await fetch(url)
       setStatus(res.status)
       const data = await res.json()
       setResponse(JSON.stringify(data, null, 2))
     } catch {
       setStatus(0)
-      setResponse('Could not reach the API. Make sure the server is running on port 8000.')
+      setResponse('Could not reach the API.')
     } finally {
       setLoading(false)
     }
   }, [endpoint, values])
 
-  const snippet = buildSnippet(snippetLang, endpoint, values)
+  const snippet = buildSnippet(snippetLang, host, endpoint, values)
 
   return (
     <div className="flex flex-col gap-4">
@@ -477,8 +486,10 @@ function ApiTester() {
 // ── MCP Section ──────────────────────────────────────────────────────────────
 
 function McpSection() {
+  const host = useHost()
   const [agentIdx, setAgentIdx] = useState(0)
   const agent = MCP_AGENTS[agentIdx]
+  const content = agent.content(host)
 
   return (
     <div className="flex flex-col gap-4">
@@ -507,12 +518,9 @@ function McpSection() {
       {/* Instruction */}
       <div>
         <p className="text-xs text-[var(--color-fg-muted)] mb-2">
-          {agent.type === 'command' ? 'Run in your terminal:' : agent.hint + ':'}
+          {agent.type === 'command' ? `${agent.hint}:` : `Add to ${agent.hint}:`}
         </p>
-        <DarkCode copyText={agent.content}>{agent.content}</DarkCode>
-        {agent.type === 'command' && (
-          <p className="text-[11px] text-[var(--color-fg-muted)] mt-1.5 pl-0.5">{agent.hint}</p>
-        )}
+        <DarkCode copyText={content}>{content}</DarkCode>
       </div>
 
       {/* Tools reminder */}

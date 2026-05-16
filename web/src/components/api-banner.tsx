@@ -678,9 +678,7 @@ function BannerFooter() {
 
 // ── Inner content (tabs + body) ───────────────────────────────────────────────
 
-function ApiBannerInner() {
-  const [tab, setTab] = useState<'api' | 'mcp'>('api')
-
+function ApiBannerInner({ tab, onTabChange }: { tab: 'api' | 'mcp'; onTabChange: (t: 'api' | 'mcp') => void }) {
   return (
     <div className="rounded-xl border border-[var(--color-border)] overflow-hidden" style={{ background: 'var(--color-surface)' }}>
       {/* Header */}
@@ -696,7 +694,7 @@ function ApiBannerInner() {
           {(['api', 'mcp'] as const).map(t => (
             <button
               key={t}
-              onClick={() => setTab(t)}
+              onClick={() => onTabChange(t)}
               className="px-4 py-2 text-sm font-medium rounded-t-lg transition-colors -mb-px"
               style={
                 tab === t
@@ -724,10 +722,16 @@ function ApiBannerInner() {
 
 export function CollapsibleApiBanner() {
   const [open, setOpen] = useState(false)
+  const [tab, setTab] = useState<'api' | 'mcp'>('api')
 
   useEffect(() => {
     if (window.location.hash === '#api') setOpen(true)
-    const handler = () => { setOpen(true); document.getElementById('api')?.scrollIntoView({ behavior: 'smooth' }) }
+    const handler = (e: Event) => {
+      const detail = (e as CustomEvent<{ tab?: 'api' | 'mcp' }>).detail
+      if (detail?.tab) setTab(detail.tab)
+      setOpen(true)
+      document.getElementById('api')?.scrollIntoView({ behavior: 'smooth' })
+    }
     window.addEventListener('open-api-panel', handler)
     return () => window.removeEventListener('open-api-panel', handler)
   }, [])
@@ -767,7 +771,7 @@ export function CollapsibleApiBanner() {
       {/* Collapsible panel */}
       {open && (
         <div className="border border-t-0 border-[var(--color-border-strong)] rounded-b-xl overflow-hidden">
-          <ApiBannerInner />
+          <ApiBannerInner tab={tab} onTabChange={setTab} />
         </div>
       )}
     </div>
@@ -777,19 +781,20 @@ export function CollapsibleApiBanner() {
 // ── Standalone version (kept for other pages) ─────────────────────────────────
 
 export function ApiBanner() {
+  const [tab, setTab] = useState<'api' | 'mcp'>('api')
   return (
     <section className="max-w-3xl mx-auto my-16 px-4 sm:px-6">
-      <ApiBannerInner />
+      <ApiBannerInner tab={tab} onTabChange={setTab} />
     </section>
   )
 }
 
 // ── Link that opens the collapsible panel ─────────────────────────────────────
 
-export function ApiPanelLink({ children, className, style }: { children: React.ReactNode; className?: string; style?: React.CSSProperties }) {
+export function ApiPanelLink({ children, className, style, tab }: { children: React.ReactNode; className?: string; style?: React.CSSProperties; tab?: 'api' | 'mcp' }) {
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault()
-    window.dispatchEvent(new CustomEvent('open-api-panel'))
+    window.dispatchEvent(new CustomEvent('open-api-panel', { detail: { tab: tab ?? 'api' } }))
   }
   return (
     <a href="#api" onClick={handleClick} className={className} style={style}>

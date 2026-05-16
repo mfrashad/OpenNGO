@@ -5,6 +5,7 @@ import { usePathname, useSearchParams, useRouter } from 'next/navigation'
 import type { TaxonomyTerm } from '@/lib/types'
 import { useLang } from '@/lib/lang'
 import { LangToggle } from '@/components/lang-toggle'
+import { ApiPanelLink } from '@/components/api-banner'
 
 function PucukGlyph({ size = 22, className = '' }: { size?: number; className?: string }) {
   return (
@@ -257,22 +258,32 @@ export function SidebarContent({ locations, sectors, causes, types, onNav }: Sid
           {t.build}
         </p>
         <div className="space-y-0.5">
-          {[
-            { label: 'REST API', href: '/#api', icon: '⚡' },
-            { label: 'MCP Setup', href: '/#api', icon: '🤖' },
-            { label: 'GitHub', href: 'https://github.com', icon: '★', external: true },
-          ].map(({ label, href, icon, external }) => (
-            <a
-              key={label}
-              href={href}
-              onClick={onNav}
-              {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-              className="flex items-center gap-2.5 px-3 py-1.5 text-sm rounded-md text-[var(--color-fg)] hover:bg-[var(--color-accent-soft)]/60 transition-colors"
-            >
-              <span className="text-base w-4 text-center">{icon}</span>
-              {label}
-            </a>
-          ))}
+          <ApiPanelLink
+            tab="api"
+            className="flex items-center gap-2.5 px-3 py-1.5 text-sm rounded-md text-[var(--color-fg)] hover:bg-[var(--color-accent-soft)]/60 transition-colors"
+            style={{ cursor: 'pointer' }}
+          >
+            <span className="text-base w-4 text-center">⚡</span>
+            REST API
+          </ApiPanelLink>
+          <ApiPanelLink
+            tab="mcp"
+            className="flex items-center gap-2.5 px-3 py-1.5 text-sm rounded-md text-[var(--color-fg)] hover:bg-[var(--color-accent-soft)]/60 transition-colors"
+            style={{ cursor: 'pointer' }}
+          >
+            <span className="text-base w-4 text-center">🤖</span>
+            MCP Setup
+          </ApiPanelLink>
+          <a
+            href="https://github.com/mfrashad/OpenNGO"
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onNav}
+            className="flex items-center gap-2.5 px-3 py-1.5 text-sm rounded-md text-[var(--color-fg)] hover:bg-[var(--color-accent-soft)]/60 transition-colors"
+          >
+            <span className="text-base w-4 text-center">★</span>
+            GitHub
+          </a>
         </div>
       </nav>
 

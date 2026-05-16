@@ -37,11 +37,13 @@ export const metadata: Metadata = {
     description:
       'Search 190+ Malaysian NGOs and 730+ volunteer roles. Open data, public REST API, MCP support. Free to search, free to build on.',
     locale: 'en_MY',
+    images: [{ url: `${BASE_URL}/og.png`, width: 1456, height: 816, alt: 'Open NGO Directory — Find a Malaysian NGO' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Open NGO Directory — Malaysian NGO List',
     description: 'Search 190+ Malaysian NGOs and 730+ volunteer roles. Open data, public REST API.',
+    images: [`${BASE_URL}/og.png`],
   },
   alternates: {
     canonical: BASE_URL,

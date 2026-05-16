@@ -3,6 +3,7 @@ import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google'
 import './globals.css'
 import { SidebarContent, MobileSidebarDrawer } from '@/components/sidebar'
 import { AppShell } from '@/components/app-shell'
+import { PHProvider } from '@/components/posthog-provider'
 import { listTaxonomy } from '@/lib/data'
 
 const jakarta = Plus_Jakarta_Sans({
@@ -63,6 +64,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang="en" className={`${jakarta.variable} ${jetbrains.variable} h-full`}>
       <body className="h-full" style={{ fontFamily: 'var(--font-display)' }}>
+        <PHProvider>
         <AppShell
           sidebar={
             <SidebarContent locations={locations} sectors={sectors} causes={causes} types={types} />
@@ -71,6 +73,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
           <MobileSidebarDrawer locations={locations} sectors={sectors} causes={causes} types={types} />
           {children}
         </AppShell>
+        </PHProvider>
       </body>
     </html>
   )

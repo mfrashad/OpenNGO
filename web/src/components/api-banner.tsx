@@ -641,12 +641,19 @@ function ApiBannerInner() {
 export function CollapsibleApiBanner() {
   const [open, setOpen] = useState(false)
 
+  useEffect(() => {
+    if (window.location.hash === '#api') setOpen(true)
+    const onHashChange = () => { if (window.location.hash === '#api') setOpen(true) }
+    window.addEventListener('hashchange', onHashChange)
+    return () => window.removeEventListener('hashchange', onHashChange)
+  }, [])
+
   return (
     <div id="api" className="mb-6">
       {/* Trigger */}
       <button
         onClick={() => setOpen(o => !o)}
-        className="w-full flex items-center justify-between gap-3 px-4 py-3 rounded-xl border text-sm transition-colors"
+        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border text-sm transition-colors"
         style={{
           background: open ? 'var(--color-surface)' : 'var(--color-bg)',
           borderColor: open ? 'var(--color-border-strong)' : 'var(--color-border)',
@@ -654,7 +661,14 @@ export function CollapsibleApiBanner() {
           borderBottomRightRadius: open ? 0 : undefined,
         }}
       >
-        <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+        <svg
+          width="14" height="14" viewBox="0 0 14 14" fill="none"
+          className="shrink-0 transition-transform duration-200"
+          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', color: 'var(--color-fg-muted)' }}
+        >
+          <path d="M2 5l5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+        </svg>
+        <div className="flex items-center gap-2 sm:gap-3 min-w-0 flex-1">
           <span
             className="text-[10px] font-bold px-2 py-0.5 rounded shrink-0"
             style={{ background: 'var(--color-accent)', color: 'var(--color-surface)', fontFamily: 'var(--font-mono)' }}
@@ -664,13 +678,6 @@ export function CollapsibleApiBanner() {
           <span className="font-semibold text-[var(--color-fg)] truncate">REST API & MCP Server</span>
           <span className="text-xs text-[var(--color-fg-muted)] hidden sm:inline shrink-0">· No key required · Open data</span>
         </div>
-        <svg
-          width="14" height="14" viewBox="0 0 14 14" fill="none"
-          className="shrink-0 transition-transform duration-200"
-          style={{ transform: open ? 'rotate(180deg)' : 'rotate(0deg)', color: 'var(--color-fg-muted)' }}
-        >
-          <path d="M2 5l5 5 5-5" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-        </svg>
       </button>
 
       {/* Collapsible panel */}

@@ -9,9 +9,12 @@ function useHost() {
   return host
 }
 
+type TaxonomyTerm = { term_slug: string; term_label: string }
+
 type ParamDef = {
   name: string
-  type: 'text' | 'number' | 'select'
+  type: 'text' | 'number' | 'select' | 'taxonomy'
+  taxonomy?: string
   placeholder?: string
   required?: boolean
   options?: string[]
@@ -31,8 +34,9 @@ const ENDPOINTS: Endpoint[] = [
     path: '/api/v1/companies',
     params: [
       { name: 'q', type: 'text', placeholder: 'education' },
-      { name: 'location', type: 'text', placeholder: 'kuala-lumpur' },
-      { name: 'sector', type: 'text', placeholder: 'non-profit-organisations' },
+      { name: 'location', type: 'taxonomy', taxonomy: 'location', placeholder: 'kuala-lumpur' },
+      { name: 'sector', type: 'taxonomy', taxonomy: 'sector', placeholder: 'non-profit-organisations' },
+      { name: 'category', type: 'taxonomy', taxonomy: 'category', placeholder: 'child-poverty' },
       { name: 'limit', type: 'number', placeholder: '6' },
       { name: 'offset', type: 'number', placeholder: '0' },
     ],
@@ -43,7 +47,8 @@ const ENDPOINTS: Endpoint[] = [
     path: '/api/v1/jobs',
     params: [
       { name: 'q', type: 'text', placeholder: 'teaching' },
-      { name: 'location', type: 'text', placeholder: 'kuala-lumpur' },
+      { name: 'location', type: 'taxonomy', taxonomy: 'location', placeholder: 'kuala-lumpur' },
+      { name: 'category', type: 'taxonomy', taxonomy: 'category', placeholder: 'child-poverty' },
       { name: 'limit', type: 'number', placeholder: '6' },
     ],
   },
@@ -303,6 +308,67 @@ function AgentDocsCopy() {
 
 // ── API Tester ───────────────────────────────────────────────────────────────
 
+// ── Taxonomy combobox ─────────────────────────────────────────────────────────
+
+function TaxonomyCombobox({
+  terms, value, onChange, placeholder,
+}: {
+  terms: TaxonomyTerm[]
+  value: string
+  onChange: (v: string) => void
+  placeholder?: string
+}) {
+  const [input, setInput] = useState(value)
+  const [open, setOpen] = useState(false)
+
+  const filtered = input
+    ? terms.filter(t =>
+        t.term_label.toLowerCase().includes(input.toLowerCase()) ||
+        t.term_slug.includes(input.toLowerCase())
+      )
+    : terms
+
+  const handleSelect = (slug: string) => {
+    setInput(slug)
+    onChange(slug)
+    setOpen(false)
+  }
+
+  return (
+    <div className="relative">
+      <input
+        type="text"
+        placeholder={placeholder}
+        value={input}
+        onChange={e => { setInput(e.target.value); onChange(e.target.value); setOpen(true) }}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setTimeout(() => setOpen(false), 150)}
+        className="w-full px-2.5 py-1.5 text-sm rounded-md border border-[var(--color-border)] outline-none text-[var(--color-fg)] placeholder:text-[var(--color-fg-muted)]"
+        style={{ background: 'var(--color-surface)', fontFamily: 'var(--font-mono)' }}
+      />
+      {open && filtered.length > 0 && (
+        <div
+          className="absolute z-50 top-full left-0 right-0 mt-0.5 rounded-md border border-[var(--color-border)] overflow-hidden shadow-md max-h-44 overflow-y-auto"
+          style={{ background: 'var(--color-surface)' }}
+        >
+          {filtered.slice(0, 12).map(t => (
+            <button
+              key={t.term_slug}
+              onMouseDown={() => handleSelect(t.term_slug)}
+              className="w-full flex items-center justify-between gap-2 px-3 py-1.5 text-left text-xs hover:bg-[var(--color-accent-soft)] transition-colors"
+            >
+              <span className="text-[var(--color-fg)]">{t.term_label}</span>
+              <span className="text-[var(--color-fg-muted)] shrink-0" style={{ fontFamily: 'var(--font-mono)' }}>{t.term_slug}</span>
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  )
+}
+
+// ── API Tester ───────────────────────────────────────────────────────────────
+
 function ApiTester() {
   const host = useHost()
   const [endpointIdx, setEndpointIdx] = useState(0)
@@ -311,6 +377,17 @@ function ApiTester() {
   const [status, setStatus] = useState<number | null>(null)
   const [response, setResponse] = useState<string | null>(null)
   const [snippetLang, setSnippetLang] = useState<SnippetLang>('cURL')
+  const [taxonomies, setTaxonomies] = useState<Record<string, TaxonomyTerm[]>>({})
+
+  useEffect(() => {
+    Promise.all([
+      fetch('/api/v1/taxonomies/location').then(r => r.json()),
+      fetch('/api/v1/taxonomies/sector').then(r => r.json()),
+      fetch('/api/v1/taxonomies/category').then(r => r.json()),
+    ]).then(([location, sector, category]) => {
+      setTaxonomies({ location, sector, category })
+    }).catch(() => {})
+  }, [])
 
   const endpoint = ENDPOINTS[endpointIdx]
 
@@ -379,7 +456,14 @@ function ApiTester() {
               {param.name}{param.required ? '' : ' '}
               {!param.required && <span className="opacity-50">(optional)</span>}
             </label>
-            {param.type === 'select' ? (
+            {param.type === 'taxonomy' ? (
+              <TaxonomyCombobox
+                terms={taxonomies[param.taxonomy!] ?? []}
+                value={values[param.name] ?? ''}
+                onChange={val => setValues(v => ({ ...v, [param.name]: val }))}
+                placeholder={param.placeholder}
+              />
+            ) : param.type === 'select' ? (
               <select
                 value={values[param.name] ?? param.options?.[0] ?? ''}
                 onChange={e => setValues(v => ({ ...v, [param.name]: e.target.value }))}

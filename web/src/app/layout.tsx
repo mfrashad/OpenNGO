@@ -56,12 +56,12 @@ export const viewport: Viewport = {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const [locations, sectors, causes, types] = await Promise.all([
+  const [locations, causes, types] = await Promise.all([
     listTaxonomy('location'),
-    listTaxonomy('sector'),
     listTaxonomy('category'),
     listTaxonomy('company-type'),
   ])
+  const sectors: typeof locations = []
 
   return (
     <html lang="en" className={`${jakarta.variable} ${jetbrains.variable} h-full`}>

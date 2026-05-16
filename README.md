@@ -17,21 +17,23 @@ An open, crowdsourced directory of Malaysian NGOs and volunteer opportunities. F
 
 ## API
 
-Base URL: `https://openngo.my/api/v1`
+Base URL: `https://openngo.my/api/v1` · OpenAPI spec: `https://openngo.my/api/openapi.json`
 
 | Endpoint | Description |
 |----------|-------------|
-| `GET /companies` | List NGOs — params: `q`, `location`, `sector`, `category`, `limit`, `offset` |
-| `GET /jobs` | List volunteer roles — same params |
+| `GET /companies` | List NGOs — params: `q`, `location`, `type`, `category`, `limit`, `offset` |
+| `GET /jobs` | List volunteer roles — params: `q`, `location`, `category`, `limit`, `offset` |
 | `GET /listings/{slug}` | Single NGO or role |
-| `GET /taxonomies/{taxonomy}` | Filter terms — `location`, `sector`, `category`, `company-type` |
+| `GET /taxonomies/{taxonomy}` | Filter terms — `location`, `category`, `company-type`, `job-qualification`, `job-vacancy-type` |
+
+All responses are enveloped: `{ "data": [...], "meta": { "total", "limit", "offset" } }` for collections, `{ "data": {...} }` for single resources. Errors return `{ "error": { "code", "message" } }`.
 
 ```bash
 # Search education NGOs in KL
 curl 'https://openngo.my/api/v1/companies?location=kuala-lumpur&category=education'
 
-# All volunteer roles
-curl 'https://openngo.my/api/v1/jobs?limit=10'
+# Filter by organisation type
+curl 'https://openngo.my/api/v1/companies?type=ngo'
 
 # Single listing
 curl 'https://openngo.my/api/v1/listings/teach-for-malaysia'
@@ -48,17 +50,30 @@ make dev
 ## Updating the data
 
 ```bash
-# Re-scrape from wikiimpact.com
+# Re-scrape from wikiimpact.com (downloads images to data/images/)
 uv run openngo crawl
 
 # Export to JSON
 uv run openngo export
 
-# Copy into the web app and deploy
+# Copy into the web app
 cp data/export/*.json web/src/data/
+
+# Upload new images to Vercel Blob and rewrite logo_url / banner_url in JSON
+# Requires BLOB_READ_WRITE_TOKEN (from Vercel Dashboard → Storage → Blob → Settings)
+cd web && BLOB_READ_WRITE_TOKEN=... bun run upload-images && cd ..
+
+# Commit and deploy
 git add web/src/data && git commit -m "refresh data" && git push
 ```
 
+## Environment variables
+
+| Variable | Where | Purpose |
+|----------|-------|---------|
+| `BLOB_READ_WRITE_TOKEN` | `.env.local`, Vercel project settings | Vercel Blob upload token — only needed when running `upload-images` |
+| `NEXT_PUBLIC_BASE_URL` | Vercel project settings | Canonical URL for sitemaps/OG tags |
+
 ## Data source
 
-All data sourced from [wikiimpact.com](https://www.wikiimpact.com) under attribution. Image URLs point to `wikiimpact.com/wp-content/uploads/`. Attribution is preserved on every record.
+All data sourced from [wikiimpact.com](https://www.wikiimpact.com) under attribution. Images are self-hosted on Vercel Blob. Attribution is preserved on every record.

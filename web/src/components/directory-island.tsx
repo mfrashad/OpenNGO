@@ -21,7 +21,7 @@ export function DirectoryIsland({ initialData }: Props) {
   })
 
   const location = searchParams.get('location') ?? ''
-  const sector = searchParams.get('sector') ?? ''
+  const type = searchParams.get('type') ?? ''
   const category = searchParams.get('category') ?? ''
   const [results, setResults] = useState<Listing[]>(initialData)
   const [currentOffset, setCurrentOffset] = useState(initialData.length)
@@ -29,10 +29,10 @@ export function DirectoryIsland({ initialData }: Props) {
   const [isLoading, setIsLoading] = useState(false)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
 
-  const searchKey = `${query}|${kind}|${location}|${sector}|${category}`
+  const searchKey = `${query}|${kind}|${location}|${type}|${category}`
 
   useEffect(() => {
-    const isDefault = query === '' && kind === 'company' && location === '' && sector === '' && category === ''
+    const isDefault = query === '' && kind === 'company' && location === '' && type === '' && category === ''
     if (isDefault) {
       setResults(initialData)
       setCurrentOffset(initialData.length)
@@ -48,7 +48,7 @@ export function DirectoryIsland({ initialData }: Props) {
         const data = await fetcher({
           q: query || undefined,
           location: location || undefined,
-          sector: sector || undefined,
+          type: type || undefined,
           category: category || undefined,
           limit: 24,
           offset: 0,
@@ -76,7 +76,7 @@ export function DirectoryIsland({ initialData }: Props) {
       const more = await fetcher({
         q: query || undefined,
         location: location || undefined,
-        sector: sector || undefined,
+        type: type || undefined,
         category: category || undefined,
         limit: 24,
         offset: currentOffset,

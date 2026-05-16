@@ -61,7 +61,7 @@ const datasetJsonLd = {
 }
 
 export default async function Home() {
-  const initialData = await listCompanies({ limit: 24 })
+  const { items: initialData } = listCompanies({ limit: 24 })
 
   return (
     <div className="flex flex-col flex-1">

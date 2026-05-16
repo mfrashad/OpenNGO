@@ -35,7 +35,7 @@ const ENDPOINTS: Endpoint[] = [
     params: [
       { name: 'q', type: 'text', placeholder: 'education' },
       { name: 'location', type: 'taxonomy', taxonomy: 'location', placeholder: 'kuala-lumpur' },
-      { name: 'sector', type: 'taxonomy', taxonomy: 'sector', placeholder: 'non-profit-organisations' },
+      { name: 'type', type: 'taxonomy', taxonomy: 'company-type', placeholder: 'ngo' },
       { name: 'category', type: 'taxonomy', taxonomy: 'category', placeholder: 'child-poverty' },
       { name: 'limit', type: 'number', placeholder: '6' },
       { name: 'offset', type: 'number', placeholder: '0' },
@@ -65,7 +65,7 @@ const ENDPOINTS: Endpoint[] = [
     label: 'Taxonomy terms',
     path: '/api/v1/taxonomies/{taxonomy}',
     params: [
-      { name: 'taxonomy', type: 'select', options: ['location', 'sector', 'company-type'], required: true },
+      { name: 'taxonomy', type: 'select', options: ['location', 'category', 'company-type', 'job-qualification', 'job-vacancy-type'], required: true },
     ],
   },
 ]
@@ -100,6 +100,7 @@ const AGENT_DOCS = `# Open NGO Directory — REST API Reference
 
 Base URL: https://openngo.my/api/v1
 No API key required. All endpoints return JSON.
+Full OpenAPI 3.1 spec: https://openngo.my/api/openapi.json
 
 ## Endpoints
 
@@ -109,47 +110,28 @@ List Malaysian NGOs.
 Query params:
 - q          (string)  Keyword search (name, description)
 - location   (string)  Location slug, e.g. "kuala-lumpur", "selangor"
-- sector     (string)  Sector slug, e.g. "non-profit-organisations"
+- type       (string)  Org-type slug, e.g. "ngo", "social-enterprise"
 - category   (string)  Cause slug, e.g. "child-poverty", "refugees"
 - limit      (number)  Results per page (default 24, max 100)
 - offset     (number)  Pagination offset (default 0)
 
 ### GET /jobs
-List volunteer roles. Same query params as /companies.
+List volunteer roles. Params: q, location, category, limit, offset.
 
 ### GET /listings/{slug}
 Get a single NGO or job listing by its slug.
 
 ### GET /taxonomies/{taxonomy}
-List all terms for a taxonomy. Use to discover valid filter values.
-taxonomy values: "location" | "sector" | "category" | "company-type"
+taxonomy values: "location" | "category" | "company-type" | "job-qualification" | "job-vacancy-type"
 
-## NGO object shape
-{
-  "slug": "kechara-soup-kitchen",
-  "name": "Kechara Soup Kitchen",
-  "kind": "company",             // "company" | "job"
-  "location": "Kuala Lumpur",
-  "tagline": "...",
-  "description": "...",
-  "logo_url": "https://...",
-  "banner_url": "https://...",
-  "website": "https://...",
-  "email": "info@example.org",
-  "phone": "+60 3-...",
-  "socials": { "instagram": "...", "facebook": "..." },
-  "registration_no": "PPM-xxx",
-  "taxonomies": [
-    { "taxonomy": "sector",   "term_slug": "non-profit-organisations", "term_label": "Non-profit Organisations" },
-    { "taxonomy": "category", "term_slug": "child-poverty",            "term_label": "Child Poverty" },
-    { "taxonomy": "location", "term_slug": "kuala-lumpur",             "term_label": "Kuala Lumpur" }
-  ]
-}
+## Response envelope
+Collections: { "data": [...], "meta": { "total": 190, "limit": 24, "offset": 0 } }
+Single:      { "data": { ... } }
+Errors:      { "error": { "code": "not_found", "message": "..." } }
 
 ## Quick examples
 GET /companies?q=education&location=kuala-lumpur&limit=5
-GET /companies?category=refugees
-GET /jobs?sector=non-profit-organisations
+GET /companies?type=ngo&category=refugees
 GET /listings/kechara-soup-kitchen
 GET /taxonomies/category
 
@@ -381,11 +363,11 @@ function ApiTester() {
 
   useEffect(() => {
     Promise.all([
-      fetch('/api/v1/taxonomies/location').then(r => r.json()),
-      fetch('/api/v1/taxonomies/sector').then(r => r.json()),
-      fetch('/api/v1/taxonomies/category').then(r => r.json()),
-    ]).then(([location, sector, category]) => {
-      setTaxonomies({ location, sector, category })
+      fetch('/api/v1/taxonomies/location').then(r => r.json()).then(j => j.data ?? []),
+      fetch('/api/v1/taxonomies/company-type').then(r => r.json()).then(j => j.data ?? []),
+      fetch('/api/v1/taxonomies/category').then(r => r.json()).then(j => j.data ?? []),
+    ]).then(([location, companyType, category]) => {
+      setTaxonomies({ location, 'company-type': companyType, category })
     }).catch(() => {})
   }, [])
 
@@ -567,6 +549,58 @@ function ApiTester() {
   )
 }
 
+// ── OpenAPI Spec Section ─────────────────────────────────────────────────────
+
+function SpecSection() {
+  const [spec, setSpec] = useState<string | null>(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    fetch('/api/openapi.json')
+      .then(r => r.json())
+      .then(j => setSpec(JSON.stringify(j, null, 2)))
+      .catch(() => setSpec('Failed to load spec.'))
+      .finally(() => setLoading(false))
+  }, [])
+
+  const specUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://openngo.my'}/api/openapi.json`
+
+  return (
+    <div className="flex flex-col gap-4">
+      <div className="flex flex-col sm:flex-row sm:items-center gap-3">
+        <p className="text-sm text-[var(--color-fg-muted)] leading-relaxed flex-1">
+          OpenAPI 3.1 spec. Import into Swagger UI, Postman, or any OpenAPI-compatible tool.
+        </p>
+        <div className="flex gap-2 shrink-0">
+          {spec && <CopyButton text={spec} />}
+          <a
+            href="/api/openapi.json"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs px-2.5 py-1 rounded-md font-medium transition-colors"
+            style={{ background: 'var(--color-sidebar)', color: 'var(--color-fg)', border: '1px solid var(--color-border)' }}
+          >
+            Open ↗
+          </a>
+        </div>
+      </div>
+      <div
+        className="rounded-lg overflow-auto max-h-96 text-xs font-mono leading-relaxed"
+        style={{ background: '#1c1917', color: '#e8d5c0' }}
+      >
+        <div className="flex items-center justify-between px-3 py-2 border-b border-[#2e2620] sticky top-0" style={{ background: '#1c1917' }}>
+          <span className="text-[10px] text-[#a89880]">GET {specUrl}</span>
+        </div>
+        {loading ? (
+          <p className="p-4 text-[#a89880]">Loading…</p>
+        ) : (
+          <pre className="p-3 whitespace-pre-wrap break-all">{spec}</pre>
+        )}
+      </div>
+    </div>
+  )
+}
+
 // ── MCP Section ──────────────────────────────────────────────────────────────
 
 function McpSection() {
@@ -678,7 +712,11 @@ function BannerFooter() {
 
 // ── Inner content (tabs + body) ───────────────────────────────────────────────
 
-function ApiBannerInner({ tab, onTabChange }: { tab: 'api' | 'mcp'; onTabChange: (t: 'api' | 'mcp') => void }) {
+type BannerTab = 'api' | 'mcp' | 'spec'
+
+const TAB_LABELS: Record<BannerTab, string> = { api: '⚡ REST API', mcp: '🤖 MCP Server', spec: '📄 OpenAPI Spec' }
+
+function ApiBannerInner({ tab, onTabChange }: { tab: BannerTab; onTabChange: (t: BannerTab) => void }) {
   return (
     <div className="rounded-xl border border-[var(--color-border)] overflow-hidden" style={{ background: 'var(--color-surface)' }}>
       {/* Header */}
@@ -690,8 +728,8 @@ function ApiBannerInner({ tab, onTabChange }: { tab: 'api' | 'mcp'; onTabChange:
           Open, crowdsourced, free to use. No API key required.
         </p>
         {/* Tabs */}
-        <div className="flex gap-1">
-          {(['api', 'mcp'] as const).map(t => (
+        <div className="flex gap-1 flex-wrap">
+          {(['api', 'mcp', 'spec'] as BannerTab[]).map(t => (
             <button
               key={t}
               onClick={() => onTabChange(t)}
@@ -702,7 +740,7 @@ function ApiBannerInner({ tab, onTabChange }: { tab: 'api' | 'mcp'; onTabChange:
                   : { color: 'var(--color-fg-muted)' }
               }
             >
-              {t === 'api' ? '⚡ REST API' : '🤖 MCP Server'}
+              {TAB_LABELS[t]}
             </button>
           ))}
         </div>
@@ -710,7 +748,7 @@ function ApiBannerInner({ tab, onTabChange }: { tab: 'api' | 'mcp'; onTabChange:
 
       {/* Tab body */}
       <div className="p-4 sm:p-6">
-        {tab === 'api' ? <ApiTester /> : <McpSection />}
+        {tab === 'api' ? <ApiTester /> : tab === 'mcp' ? <McpSection /> : <SpecSection />}
       </div>
 
       <BannerFooter />
@@ -722,12 +760,12 @@ function ApiBannerInner({ tab, onTabChange }: { tab: 'api' | 'mcp'; onTabChange:
 
 export function CollapsibleApiBanner() {
   const [open, setOpen] = useState(false)
-  const [tab, setTab] = useState<'api' | 'mcp'>('api')
+  const [tab, setTab] = useState<BannerTab>('api')
 
   useEffect(() => {
     if (window.location.hash === '#api') setOpen(true)
     const handler = (e: Event) => {
-      const detail = (e as CustomEvent<{ tab?: 'api' | 'mcp' }>).detail
+      const detail = (e as CustomEvent<{ tab?: BannerTab }>).detail
       if (detail?.tab) setTab(detail.tab)
       setOpen(true)
       document.getElementById('api')?.scrollIntoView({ behavior: 'smooth' })
@@ -781,7 +819,7 @@ export function CollapsibleApiBanner() {
 // ── Standalone version (kept for other pages) ─────────────────────────────────
 
 export function ApiBanner() {
-  const [tab, setTab] = useState<'api' | 'mcp'>('api')
+  const [tab, setTab] = useState<BannerTab>('api')
   return (
     <section className="max-w-3xl mx-auto my-16 px-4 sm:px-6">
       <ApiBannerInner tab={tab} onTabChange={setTab} />
@@ -791,7 +829,7 @@ export function ApiBanner() {
 
 // ── Link that opens the collapsible panel ─────────────────────────────────────
 
-export function ApiPanelLink({ children, className, style, tab }: { children: React.ReactNode; className?: string; style?: React.CSSProperties; tab?: 'api' | 'mcp' }) {
+export function ApiPanelLink({ children, className, style, tab }: { children: React.ReactNode; className?: string; style?: React.CSSProperties; tab?: BannerTab }) {
   const handleClick = (e: React.MouseEvent) => {
     e.preventDefault()
     window.dispatchEvent(new CustomEvent('open-api-panel', { detail: { tab: tab ?? 'api' } }))

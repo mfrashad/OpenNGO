@@ -10,10 +10,10 @@ const TOOLS = [
       properties: {
         q:        { type: 'string',  description: 'Keyword search (name, description)' },
         location: { type: 'string',  description: 'Location slug, e.g. "kuala-lumpur"' },
-        sector:   { type: 'string',  description: 'Sector slug' },
+        type:     { type: 'string',  description: 'Organisation type slug, e.g. "ngo", "social-enterprise". Companies only.' },
         category: { type: 'string',  description: 'Cause slug, e.g. "education", "child-poverty"' },
         kind:     { type: 'string',  enum: ['company', 'job'], description: '"company" for NGOs, "job" for volunteer roles' },
-        limit:    { type: 'number',  description: 'Max results (default 10)' },
+        limit:    { type: 'number',  description: 'Max results (default 10, max 100)' },
       },
     },
   },
@@ -34,7 +34,7 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        taxonomy: { type: 'string', enum: ['location', 'category', 'company-type', 'sector'] },
+        taxonomy: { type: 'string', enum: ['location', 'category', 'company-type', 'job-qualification', 'job-vacancy-type'] },
       },
       required: ['taxonomy'],
     },
@@ -46,14 +46,17 @@ function callTool(name: string, args: Record<string, unknown>) {
     const p = {
       q:        args.q        as string | undefined,
       location: args.location as string | undefined,
-      sector:   args.sector   as string | undefined,
+      type:     args.type     as string | undefined,
       category: args.category as string | undefined,
       limit:    (args.limit   as number | undefined) ?? 10,
     }
     const kind = args.kind as string | undefined
-    if (kind === 'job')     return listJobs(p)
-    if (kind === 'company') return listCompanies(p)
-    return [...listCompanies(p), ...listJobs({ ...p, limit: Math.floor(p.limit / 2) })]
+    if (kind === 'job')     return listJobs(p).items
+    if (kind === 'company') return listCompanies(p).items
+    return [
+      ...listCompanies(p).items,
+      ...listJobs({ ...p, limit: Math.floor((p.limit ?? 10) / 2) }).items,
+    ]
   }
   if (name === 'get_ngo') return getListing(args.slug as string)
   if (name === 'list_taxonomy') return listTaxonomy(args.taxonomy as string)

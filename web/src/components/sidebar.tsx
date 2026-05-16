@@ -42,11 +42,11 @@ function FilterSection({ locations, sectors, causes, types, onNav }: FilterProps
 
   const current = {
     location: searchParams.get('location') ?? '',
-    sector: searchParams.get('sector') ?? '',
+    type: searchParams.get('type') ?? '',
     category: searchParams.get('category') ?? '',
   }
 
-  const hasActive = current.location || current.sector || current.category
+  const hasActive = current.location || current.type || current.category
 
   const filteredCauses = useMemo(
     () => causes.filter(c => c.term_label.toLowerCase().includes(causeSearch.toLowerCase())),
@@ -64,7 +64,7 @@ function FilterSection({ locations, sectors, causes, types, onNav }: FilterProps
   function clearAll() {
     const params = new URLSearchParams(searchParams.toString())
     params.delete('location')
-    params.delete('sector')
+    params.delete('type')
     params.delete('category')
     router.push(`/?${params.toString()}`, { scroll: false })
     onNav?.()
@@ -84,7 +84,7 @@ function FilterSection({ locations, sectors, causes, types, onNav }: FilterProps
       {/* Location + Sector dropdowns */}
       {[
         { key: 'location', label: t.location, options: locations, value: current.location },
-        { key: 'sector', label: t.sector, options: sectors, value: current.sector },
+        { key: 'type', label: t.orgType, options: types, value: current.type },
       ].map(f => (
         <select
           key={f.key}

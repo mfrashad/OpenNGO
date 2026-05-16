@@ -231,21 +231,21 @@ export default async function NgoDetailPage({ params }: PageProps) {
               </section>
             )}
 
-            {listing.responsibilities && (
+            {listing.kind === 'job' && listing.responsibilities && (
               <section>
                 <h2 className="font-semibold text-base mb-2 text-[var(--color-fg)]">Responsibilities</h2>
                 <p className="text-sm leading-relaxed text-[var(--color-fg-muted)] whitespace-pre-line">{listing.responsibilities}</p>
               </section>
             )}
 
-            {listing.requirements && (
+            {listing.kind === 'job' && listing.requirements && (
               <section>
                 <h2 className="font-semibold text-base mb-2 text-[var(--color-fg)]">Requirements</h2>
                 <p className="text-sm leading-relaxed text-[var(--color-fg-muted)] whitespace-pre-line">{listing.requirements}</p>
               </section>
             )}
 
-            {listing.working_arrangements && (
+            {listing.kind === 'job' && listing.working_arrangements && (
               <section>
                 <h2 className="font-semibold text-base mb-2 text-[var(--color-fg)]">Working Arrangements</h2>
                 <p className="text-sm leading-relaxed text-[var(--color-fg-muted)]">{listing.working_arrangements}</p>
@@ -331,7 +331,7 @@ export default async function NgoDetailPage({ params }: PageProps) {
                     </dd>
                   </div>
                 )}
-                {listing.apply_url && (
+                {listing.kind === 'job' && listing.apply_url && (
                   <div className="pt-2">
                     <a
                       href={listing.apply_url}

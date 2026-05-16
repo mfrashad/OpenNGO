@@ -4,7 +4,7 @@ import { listCompanies, listJobs } from '@/lib/data'
 const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.buildforpublic.com'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const [companies, jobs] = await Promise.all([
+  const [{ items: companies }, { items: jobs }] = await Promise.all([
     listCompanies({ limit: 500 }),
     listJobs({ limit: 500 }),
   ])

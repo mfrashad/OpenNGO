@@ -1,15 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { listCompanies } from '@/lib/data'
+import { parseLimit, parseOffset, isApiError } from '@/lib/validate'
 
 export function GET(req: NextRequest) {
   const s = req.nextUrl.searchParams
-  const results = listCompanies({
+
+  const limit = parseLimit(s.get('limit'))
+  if (isApiError(limit)) return NextResponse.json({ error: limit }, { status: 400 })
+
+  const offset = parseOffset(s.get('offset'))
+  if (isApiError(offset)) return NextResponse.json({ error: offset }, { status: 400 })
+
+  const { items, total } = listCompanies({
     q: s.get('q') ?? undefined,
     location: s.get('location') ?? undefined,
-    sector: s.get('sector') ?? undefined,
+    type: s.get('type') ?? undefined,
     category: s.get('category') ?? undefined,
-    limit: s.has('limit') ? Number(s.get('limit')) : 24,
-    offset: s.has('offset') ? Number(s.get('offset')) : 0,
+    limit,
+    offset,
   })
-  return NextResponse.json(results)
+
+  return NextResponse.json({ data: items, meta: { total, limit, offset } })
 }

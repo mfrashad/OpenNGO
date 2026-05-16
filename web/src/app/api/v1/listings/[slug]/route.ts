@@ -7,7 +7,10 @@ export function GET(
 ) {
   return params.then(({ slug }) => {
     const listing = getListing(slug)
-    if (!listing) return NextResponse.json({ detail: 'Not found' }, { status: 404 })
-    return NextResponse.json(listing)
+    if (!listing) return NextResponse.json(
+      { error: { code: 'not_found', message: `Listing '${slug}' not found.` } },
+      { status: 404 }
+    )
+    return NextResponse.json({ data: listing })
   })
 }

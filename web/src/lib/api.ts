@@ -1,5 +1,5 @@
 // Client-side fetch only — server components use @/lib/data directly
-import type { Listing, TaxonomyTerm, SearchParams } from './types'
+import type { Company, Job, Listing, TaxonomyTerm, SearchParams } from './types'
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL ?? '/api/v1'
 
@@ -11,41 +11,44 @@ function buildUrl(path: string, params: Record<string, string | number | undefin
   return `${API_BASE}${path}${qs ? `?${qs}` : ''}`
 }
 
-export async function listCompanies(params: SearchParams = {}): Promise<Listing[]> {
+export async function listCompanies(params: SearchParams = {}): Promise<Company[]> {
   const res = await fetch(buildUrl('/companies', {
     q: params.q,
     location: params.location,
-    sector: params.sector,
+    type: params.type,
     category: params.category,
     limit: params.limit ?? 24,
     offset: params.offset ?? 0,
   }))
   if (!res.ok) return []
-  return res.json()
+  const json = await res.json()
+  return json.data ?? []
 }
 
-export async function listJobs(params: SearchParams = {}): Promise<Listing[]> {
+export async function listJobs(params: SearchParams = {}): Promise<Job[]> {
   const res = await fetch(buildUrl('/jobs', {
     q: params.q,
     location: params.location,
-    sector: params.sector,
     category: params.category,
     limit: params.limit ?? 24,
     offset: params.offset ?? 0,
   }))
   if (!res.ok) return []
-  return res.json()
+  const json = await res.json()
+  return json.data ?? []
 }
 
 export async function getListing(slug: string): Promise<Listing | null> {
   const res = await fetch(`${API_BASE}/listings/${encodeURIComponent(slug)}`)
   if (res.status === 404) return null
   if (!res.ok) return null
-  return res.json()
+  const json = await res.json()
+  return json.data ?? null
 }
 
 export async function listTaxonomy(taxonomy: string): Promise<TaxonomyTerm[]> {
   const res = await fetch(`${API_BASE}/taxonomies/${encodeURIComponent(taxonomy)}`)
   if (!res.ok) return []
-  return res.json()
+  const json = await res.json()
+  return json.data ?? []
 }

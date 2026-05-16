@@ -4,10 +4,15 @@ export interface TaxonomyTerm {
   term_label: string
 }
 
-export interface Listing {
+export interface Meta {
+  total: number
+  limit: number
+  offset: number
+}
+
+interface BaseListing {
   slug: string
   url: string
-  kind: string
   name: string
   tagline: string | null
   description: string | null
@@ -22,26 +27,33 @@ export interface Listing {
   phone: string | null
   website: string | null
   socials: Record<string, string>
+  last_modified: string | null
+  taxonomies: TaxonomyTerm[]
+}
+
+export interface Company extends BaseListing {
+  kind: 'company'
   company_type: string | null
-  job_vacancy_type: string | null
-  event_date: string | null
   registration_no: string | null
+}
+
+export interface Job extends BaseListing {
+  kind: 'job'
   responsibilities: string | null
   requirements: string | null
   working_arrangements: string | null
   apply_url: string | null
+  job_vacancy_type: string | null
   has_deadline: boolean
-  logo_path: string | null
-  banner_path: string | null
-  taxonomies: TaxonomyTerm[]
-  last_fetched_at: string
-  last_modified: string | null
+  event_date: string | null
 }
+
+export type Listing = Company | Job
 
 export interface SearchParams {
   q?: string
   location?: string
-  sector?: string
+  type?: string
   category?: string
   limit?: number
   offset?: number

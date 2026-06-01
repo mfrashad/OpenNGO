@@ -18,7 +18,7 @@ const jetbrains = JetBrains_Mono({
   weight: ['400', '500', '600'],
 })
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.buildforpublic.com'
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.my'
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),
@@ -27,23 +27,35 @@ export const metadata: Metadata = {
     template: '%s | Open NGO Directory Malaysia',
   },
   description:
-    'The open Malaysian NGO directory. Search 190+ NGOs and 730+ volunteer roles by location, sector, and cause. Free public API + MCP support. Senarai NGO Malaysia.',
-  authors: [{ name: 'buildforpublic.com' }],
+    'The open Malaysian NGO directory. Search 190+ NGOs and 730+ volunteer roles by location, sector, and cause. Senarai NGO Malaysia — free to search, free to build on. Public REST API + MCP support.',
+  keywords: [
+    'Malaysian NGO',
+    'Malaysia NGO list',
+    'senarai NGO Malaysia',
+    'NGO Malaysia directory',
+    'volunteer Malaysia',
+    'Malaysian nonprofits',
+    'civil society Malaysia',
+    'Malaysian charities',
+    'social enterprise Malaysia',
+    'NGO jobs Malaysia',
+  ],
+  authors: [{ name: 'buildforpublic.com', url: 'https://buildforpublic.com' }],
+  creator: 'buildforpublic.com',
   openGraph: {
     type: 'website',
     url: BASE_URL,
     siteName: 'Open NGO Directory',
     title: 'Open NGO Directory — Malaysian NGO List & Volunteer Roles',
     description:
-      'Search 190+ Malaysian NGOs and 730+ volunteer roles. Open data, public REST API, MCP support. Free to search, free to build on.',
+      'Search 190+ Malaysian NGOs and 730+ volunteer roles by location, sector, and cause. Open data, public REST API, MCP support. Free to search, free to build on.',
     locale: 'en_MY',
-    images: [{ url: `${BASE_URL}/og.png`, width: 1456, height: 816, alt: 'Open NGO Directory — Find a Malaysian NGO' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: 'Open NGO Directory — Malaysian NGO List',
-    description: 'Search 190+ Malaysian NGOs and 730+ volunteer roles. Open data, public REST API.',
-    images: [`${BASE_URL}/og.png`],
+    description: 'Search 190+ Malaysian NGOs and 730+ volunteer roles. Open data, public REST API. Senarai NGO Malaysia.',
+    creator: '@buildforpublic',
   },
   alternates: {
     canonical: BASE_URL,

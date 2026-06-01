@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next'
 import { listCompanies, listJobs } from '@/lib/data'
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.buildforpublic.com'
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.my'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [{ items: companies }, { items: jobs }] = await Promise.all([
@@ -18,6 +18,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     { url: BASE_URL, lastModified: new Date(), changeFrequency: 'daily', priority: 1 },
+    { url: `${BASE_URL}/submit`, lastModified: new Date(), changeFrequency: 'monthly', priority: 0.5 },
     ...ngoRoutes,
   ]
 }

@@ -6,7 +6,7 @@ import { Suspense } from 'react'
 import { NgoCardSkeleton } from '@/components/ngo-card'
 import type { Metadata } from 'next'
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.buildforpublic.com'
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.my'
 
 export const metadata: Metadata = {
   title: 'Malaysian NGO Directory — Find NGOs & Volunteer Roles in Malaysia',
@@ -46,7 +46,7 @@ const datasetJsonLd = {
   description:
     'Open dataset of 190+ Malaysian NGOs and 730+ volunteer roles, including contact details, sector, location, and taxonomy data.',
   url: BASE_URL,
-  creator: { '@type': 'Organization', name: 'buildforpublic.com', url: 'https://buildforpublic.com' },
+  creator: { '@type': 'Organization', name: 'buildforpublic.com', url: 'https://buildforpublic.com', sameAs: ['https://github.com/mfrashad/OpenNGO'] },
   license: 'https://creativecommons.org/licenses/by-nc/4.0/',
   keywords: [
     'Malaysian NGO',

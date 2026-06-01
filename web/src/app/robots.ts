@@ -1,6 +1,6 @@
 import type { MetadataRoute } from 'next'
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.buildforpublic.com'
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.my'
 
 export default function robots(): MetadataRoute.Robots {
   return {

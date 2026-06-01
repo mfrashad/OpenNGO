@@ -10,7 +10,7 @@ interface PageProps {
   params: Promise<{ slug: string }>
 }
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.buildforpublic.com'
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.my'
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params

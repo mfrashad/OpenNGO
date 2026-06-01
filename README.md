@@ -1,6 +1,6 @@
 # Open NGO Directory
 
-An open, crowdsourced directory of Malaysian NGOs and volunteer opportunities. Free to search, free to build on.
+An open, crowdsourced directory of Malaysian NGOs and volunteer opportunities — a [buildforpublic.com](https://buildforpublic.com) project. Free to search, free to build on.
 
 ![Open NGO Directory](web/public/og.png)
 

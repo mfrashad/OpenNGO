@@ -5,23 +5,27 @@ export function Nav() {
         <a href="/" className="font-[800] text-sm tracking-tight hover:opacity-70 transition-opacity">
           Open NGO Directory
         </a>
-        <div className="flex items-center gap-4 text-sm font-[600]">
+        <div className="flex items-center gap-2 sm:gap-4 text-sm font-[600]">
           <a
-            href="http://localhost:8000/v1/companies?limit=3"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="px-3 py-1 border-2 border-black rounded-full hover:bg-[#94e8ff] transition-colors"
+            href="/submit"
+            className="px-3 py-1 border-2 border-black rounded-full hover:bg-[#ffe066] transition-colors"
+          >
+            Submit NGO
+          </a>
+          <a
+            href="#api"
+            className="hidden sm:inline-flex px-3 py-1 border-2 border-black rounded-full hover:bg-[#94e8ff] transition-colors"
           >
             API
           </a>
           <a
             href="#mcp"
-            className="px-3 py-1 border-2 border-black rounded-full hover:bg-[#fff200] transition-colors"
+            className="hidden sm:inline-flex px-3 py-1 border-2 border-black rounded-full hover:bg-[#fff200] transition-colors"
           >
             MCP
           </a>
           <a
-            href="https://github.com"
+            href="https://github.com/openngo-my/openngo"
             target="_blank"
             rel="noopener noreferrer"
             className="px-3 py-1 border-2 border-black rounded-full hover:bg-[#6ff5b6] transition-colors"

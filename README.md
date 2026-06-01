@@ -72,7 +72,7 @@ curl 'https://openngo.my/api/v1/listings/teach-for-malaysia'
 
 ```bash
 # 1. Clone the repo
-git clone https://github.com/openngo-my/openngo.git
+git clone https://github.com/mfrashad/OpenNGO.git
 cd openngo
 
 # 2. Install frontend dependencies
@@ -141,7 +141,7 @@ Contributions are welcome. Here's how to help:
 
 ### Add or fix an NGO listing
 The easiest way to contribute is to submit via [openngo.my/submit](https://openngo.my/submit). If you are a developer and want to add directly:
-1. Open a [GitHub Issue](https://github.com/openngo-my/openngo/issues) with the NGO details
+1. Open a [GitHub Issue](https://github.com/mfrashad/OpenNGO/issues) with the NGO details
 2. Or open a PR editing `web/src/data/companies.json` directly
 
 ### Code contributions

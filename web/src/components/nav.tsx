@@ -25,7 +25,7 @@ export function Nav() {
             MCP
           </a>
           <a
-            href="https://github.com/openngo-my/openngo"
+            href="https://github.com/mfrashad/OpenNGO"
             target="_blank"
             rel="noopener noreferrer"
             className="px-3 py-1 border-2 border-black rounded-full hover:bg-[#6ff5b6] transition-colors"

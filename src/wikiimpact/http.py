@@ -7,7 +7,7 @@ from tenacity import retry, stop_after_attempt, wait_exponential, retry_if_excep
 
 CONCURRENCY = 8
 TIMEOUT = 30.0
-USER_AGENT = "WikiImpactMirror/0.1 (public data mirror; github.com/openngo-my/openngo)"
+USER_AGENT = "WikiImpactMirror/0.1 (public data mirror; github.com/mfrashad/OpenNGO)"
 
 _semaphore: asyncio.Semaphore | None = None
 

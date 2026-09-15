@@ -25,7 +25,7 @@ Data is sourced from [wikiimpact.com](https://www.wikiimpact.com) with full attr
 
 | Layer | Tech |
 |-------|------|
-| Frontend | Next.js 15 (App Router), Tailwind CSS v4 |
+| Frontend | Next.js 16 (App Router), Tailwind CSS v4 |
 | API | Next.js Route Handlers (`/api/v1/*`) — no separate backend |
 | Data | JSON files bundled at build time, refreshed by a Python scraper |
 | Scraper | Python + httpx + SQLite, deployed on [Fly.io](https://fly.io) |
@@ -73,7 +73,7 @@ curl 'https://openngo.my/api/v1/listings/teach-for-malaysia'
 ```bash
 # 1. Clone the repo
 git clone https://github.com/mfrashad/OpenNGO.git
-cd openngo
+cd OpenNGO
 
 # 2. Install frontend dependencies
 cd web && bun install && cd ..

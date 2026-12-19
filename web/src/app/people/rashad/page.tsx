@@ -75,15 +75,15 @@ export default function RashadPage() {
         </p>
         <p className="text-[var(--color-fg-muted)] leading-relaxed mb-6">
           <a href="https://www.mfrashad.com" className={linkCls}>
-            Muhammad Fathy Rashad
+            Rashad
           </a>
-          , who goes by Rashad, is an AI engineer and the co-founder &amp; CTO of Cleve
-          (cleve.ai), a venture-backed startup that raised US$110K and is used by over
-          40,000 people. He published research with MIT on CreativeGAN at 19, has given
-          30+ talks on AI and technology, and judges hackathons. He also makes advocacy
-          content on AI safety for 40K+ followers across TikTok, Instagram, LinkedIn and X,
-          and founded Build for Public (buildforpublic.com), a volunteer community that
-          builds open-source tech for NGOs and the public good.
+          , full name Muhammad Fathy Rashad, is a Malaysia-based AI engineer who builds open
+          tools for civil society. He founded <a href="/build-for-public" className={linkCls}>Build for Public</a>,
+          a volunteer community that ships open-source tech for NGOs, and is the co-founder &amp; CTO
+          of Cleve (<a href="https://cleve.ai" className={linkCls}>cleve.ai</a>), a venture-backed
+          startup that raised US$110K and is used by over 40,000 people. He published research with
+          MIT on CreativeGAN at 19, has given 30+ talks on AI and technology, judges hackathons, and
+          makes advocacy content on AI safety for 40K+ followers across TikTok, Instagram, LinkedIn and X.
         </p>
         <div className="flex items-center gap-3 mb-6 text-sm text-[var(--color-fg-muted)]">
           <span>Founder of</span>

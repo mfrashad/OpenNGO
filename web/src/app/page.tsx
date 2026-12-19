@@ -5,8 +5,9 @@ import { Footer } from '@/components/footer'
 import { Suspense } from 'react'
 import { NgoCardSkeleton } from '@/components/ngo-card'
 import type { Metadata } from 'next'
+import { decodeHtml } from '@/lib/utils'
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.my'
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://www.openngo.my'
 
 export const metadata: Metadata = {
   title: 'Malaysian NGO Directory — Find NGOs & Volunteer Roles in Malaysia',
@@ -46,7 +47,7 @@ const datasetJsonLd = {
   description:
     'Open dataset of 190+ Malaysian NGOs and 730+ volunteer roles, including contact details, sector, location, and taxonomy data.',
   url: BASE_URL,
-  creator: { '@type': 'Organization', name: 'buildforpublic.com', url: 'https://buildforpublic.com', sameAs: ['https://github.com/mfrashad/OpenNGO'] },
+  creator: { '@type': 'Organization', '@id': 'https://www.buildforpublic.com/#organization', name: 'Build for Public', url: 'https://www.buildforpublic.com', sameAs: ['https://github.com/mfrashad/OpenNGO'] },
   license: 'https://creativecommons.org/licenses/by-nc/4.0/',
   keywords: [
     'Malaysian NGO',
@@ -62,6 +63,7 @@ const datasetJsonLd = {
 
 export default async function Home() {
   const { items: initialData } = listCompanies({ limit: 24 })
+  const { items: allCompanies } = listCompanies({ limit: 10000 })
 
   return (
     <div className="flex flex-col flex-1">
@@ -142,6 +144,33 @@ export default async function Home() {
         }>
           <DirectoryIsland initialData={initialData} />
         </Suspense>
+
+        {/* Server-rendered intro + full NGO index so crawlers see the directory without JS */}
+        <section className="mt-10 text-sm text-[var(--color-fg-muted)] leading-relaxed max-w-3xl">
+          <h2 className="font-semibold text-[var(--color-fg)] mb-2">About this directory</h2>
+          <p className="mb-3">
+            Open NGO Directory (Senarai NGO Malaysia) is a free, searchable list of Malaysian NGOs,
+            nonprofits and volunteer roles, filterable by location, sector and cause. The data is open:
+            use the <a href="/api/openapi.json" className="underline underline-offset-2">public REST API</a>,
+            the MCP server, or the <a href="https://github.com/mfrashad/OpenNGO" className="underline underline-offset-2">source code on GitHub</a>.
+            Know an organisation that is missing? <a href="/submit" className="underline underline-offset-2">Submit it here</a>.
+            Built by <a href="/build-for-public" className="underline underline-offset-2">Build for Public</a>.
+          </p>
+          <details>
+            <summary className="cursor-pointer font-medium text-[var(--color-fg)]">
+              Browse all {allCompanies.length} Malaysian NGOs
+            </summary>
+            <ul className="mt-3 columns-1 sm:columns-2 gap-6">
+              {allCompanies.map(c => (
+                <li key={c.slug} className="mb-1 break-inside-avoid">
+                  <a href={`/ngo/${c.slug}`} className="hover:text-[var(--color-fg)] underline underline-offset-2">
+                    {decodeHtml(c.name)}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </details>
+        </section>
       </main>
 
       <Footer />

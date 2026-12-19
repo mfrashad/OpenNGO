@@ -18,7 +18,7 @@ const jetbrains = JetBrains_Mono({
   weight: ['400', '500', '600'],
 })
 
-const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://openngo.my'
+const BASE_URL = process.env.NEXT_PUBLIC_BASE_URL ?? 'https://www.openngo.my'
 
 export const metadata: Metadata = {
   metadataBase: new URL(BASE_URL),

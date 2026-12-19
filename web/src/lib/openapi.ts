@@ -8,7 +8,7 @@ export const openApiSpec = {
     contact: { name: 'GitHub', url: 'https://github.com/mfrashad/OpenNGO' },
   },
   servers: [
-    { url: 'https://openngo.my', description: 'Production' },
+    { url: 'https://www.openngo.my', description: 'Production' },
     { url: 'https://open-ngo.vercel.app', description: 'Staging' },
   ],
   paths: {

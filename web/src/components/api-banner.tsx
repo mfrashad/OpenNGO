@@ -98,9 +98,9 @@ function buildSnippet(lang: SnippetLang, host: string, endpoint: Endpoint, value
 
 const AGENT_DOCS = `# Open NGO Directory — REST API Reference
 
-Base URL: https://openngo.my/api/v1
+Base URL: https://www.openngo.my/api/v1
 No API key required. All endpoints return JSON.
-Full OpenAPI 3.1 spec: https://openngo.my/api/openapi.json
+Full OpenAPI 3.1 spec: https://www.openngo.my/api/openapi.json
 
 ## Endpoints
 
@@ -563,7 +563,7 @@ function SpecSection() {
       .finally(() => setLoading(false))
   }, [])
 
-  const specUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://openngo.my'}/api/openapi.json`
+  const specUrl = `${typeof window !== 'undefined' ? window.location.origin : 'https://www.openngo.my'}/api/openapi.json`
 
   return (
     <div className="flex flex-col gap-4">

@@ -1,0 +1,19 @@
+# Open NGO Directory
+
+> An open directory of Malaysian NGOs and volunteer roles, free to search and free to build on, with a public REST API and MCP server.
+
+Open NGO Directory (Senarai NGO Malaysia) lists Malaysian NGOs, nonprofits and volunteer opportunities that can be searched by location, sector and cause. Data is sourced from wikiimpact.com with attribution preserved on every record. Built by Build for Public (https://buildforpublic.com), founded by Muhammad Fathy Rashad (https://www.mfrashad.com). The code is open source at https://github.com/mfrashad/OpenNGO.
+
+## Key pages
+
+- [Directory home](https://www.openngo.my/): search and filter NGOs and volunteer roles
+- [Submit an organisation](https://www.openngo.my/submit): add or suggest an NGO listing
+- [About Build for Public](https://www.openngo.my/build-for-public): the volunteer community behind this directory
+- [Rashad (builder)](https://www.openngo.my/people/rashad): who built the directory
+
+## API and data
+
+- [REST API base](https://www.openngo.my/api/v1/companies): companies, jobs, listings and taxonomies, no key required
+- [OpenAPI 3.1 spec](https://www.openngo.my/api/openapi.json)
+- MCP server: https://www.openngo.my/api/mcp
+- [Source code](https://github.com/mfrashad/OpenNGO)

@@ -15,6 +15,7 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
   url: URL,
+  relatedLink: ['https://www.mfrashad.com/projects/openngo', 'https://www.mfrashad.com/projects'],
   mainEntity: {
     '@type': 'Person',
     '@id': 'https://www.mfrashad.com/#person',
@@ -35,6 +36,24 @@ const jsonLd = {
       'https://scholar.google.com/citations?user=XW8ymIgAAAAJ',
     ],
   },
+}
+
+function CaseStudyCard({ title, tagline, url, image }: { title: string; tagline: string; url: string; image: string }) {
+  return (
+    <a
+      href={url}
+      className="block rounded-xl overflow-hidden border border-[var(--color-border)] bg-[var(--color-surface)] mb-6 transition-colors hover:border-[var(--color-border-strong)]"
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={image} alt={title} width={1200} height={750} loading="lazy" className="w-full h-auto" />
+      <div className="p-4">
+        <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: 'var(--color-accent)', fontFamily: 'var(--font-mono)' }}>Case study</p>
+        <p className="font-semibold text-[var(--color-fg)] leading-snug mb-1">{title}</p>
+        <p className="text-sm text-[var(--color-fg-muted)] leading-relaxed mb-2">{tagline}</p>
+        <p className="text-sm font-medium" style={{ color: 'var(--color-accent)' }}>Read the case study on mfrashad.com →</p>
+      </div>
+    </a>
+  )
 }
 
 const linkCls = 'underline underline-offset-2 hover:text-[var(--color-fg)] transition-colors'
@@ -74,6 +93,7 @@ export default function RashadPage() {
           Rashad built Open NGO Directory as a Build for Public project, to make Malaysian
           NGOs and volunteer roles easy to find.
         </p>
+        <CaseStudyCard title={"An open directory of Malaysian NGOs that AI assistants can search too"} tagline={"A free directory of 190 Malaysian NGOs and 730 volunteer roles, with a public REST API and an MCP endpoint. Data from wikiimpact.com."} url={"https://www.mfrashad.com/projects/openngo"} image={"https://www.mfrashad.com/case-studies/openngo/thumb.webp"} />
         <p className="text-[var(--color-fg-muted)] leading-relaxed mb-6">
           <a href="https://www.mfrashad.com" className={linkCls}>
             Rashad

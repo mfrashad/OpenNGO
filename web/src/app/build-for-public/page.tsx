@@ -49,6 +49,7 @@ const PROJECTS: [string, string, string][] = [
   ['TitikLab', 'https://www.titiklab.org', "preserving Bajau Tagunggu' kulintangan music"],
   ['Jom Jelas', 'https://www.jomjelas.com', 'GE16 youth manifesto campaign site'],
   ['Clublist', 'https://www.clublist.my', 'directory of Malaysian communities and clubs'],
+  ['VOICE English Initiative', 'https://www.voice-nglish.com', 'English-learning community in Indonesia'],
 ]
 
 export default function BuildForPublicPage() {

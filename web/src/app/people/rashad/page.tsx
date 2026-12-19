@@ -15,6 +15,9 @@ const jsonLd = {
   '@context': 'https://schema.org',
   '@type': 'ProfilePage',
   url: URL,
+  dateModified: '2026-12-20',
+  datePublished: '2026-12-20',
+  publisher: { '@type': 'Organization', name: 'Open NGO Directory', url: 'https://www.openngo.my' },
   relatedLink: ['https://www.mfrashad.com/projects/openngo', 'https://www.mfrashad.com/projects'],
   mainEntity: {
     '@type': 'Person',
@@ -89,6 +92,9 @@ export default function RashadPage() {
         <p className="text-sm text-[var(--color-fg-muted)] mb-6">
           AI engineer · Tech-for-good builder · Co-founder &amp; CTO at Cleve
         </p>
+        <p className="text-xs text-[var(--color-fg-muted)] opacity-70 -mt-4 mb-6">
+          Profile published by Open NGO Directory · Updated December 2026
+        </p>
         <p className="text-[var(--color-fg-muted)] leading-relaxed mb-5">
           Rashad built Open NGO Directory as a Build for Public project, to make Malaysian
           NGOs and volunteer roles easy to find.
@@ -102,9 +108,9 @@ export default function RashadPage() {
           <a href="/build-for-public" className={linkCls}>Build for Public</a>, a volunteer community that
           ships open-source tech for NGOs, and is an entrepreneur in his own right as co-founder &amp; CTO of
           Cleve (<a href="https://cleve.ai" className={linkCls}>cleve.ai</a>), a venture-backed startup that
-          raised US$110K and is used by over 40,000 people. He published research with MIT on CreativeGAN at
+          raised US$110K and is used by over 40,000 people. He published <a href="https://doi.org/10.1115/DETC2021-68103" className={linkCls}>research with MIT on CreativeGAN</a> at
           19, is a speaker with 30+ talks on AI and technology, judges hackathons, and makes advocacy content
-          on AI safety that has reached 10M+ views and 40K+ followers across TikTok, Instagram, LinkedIn and X.
+          on AI safety that has reached 10M+ views and 40K+ followers (as of December 2026) across TikTok, Instagram, LinkedIn and X.
         </p>
         <div className="flex items-center gap-3 mb-6 text-sm text-[var(--color-fg-muted)]">
           <span>Founder of</span>

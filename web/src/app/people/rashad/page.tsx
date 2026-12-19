@@ -93,7 +93,6 @@ export default function RashadPage() {
           Rashad built Open NGO Directory as a Build for Public project, to make Malaysian
           NGOs and volunteer roles easy to find.
         </p>
-        <CaseStudyCard title={"An open directory of Malaysian NGOs that AI assistants can search too"} tagline={"A free directory of 190 Malaysian NGOs and 730 volunteer roles, with a public REST API and an MCP endpoint. Data from wikiimpact.com."} url={"https://www.mfrashad.com/projects/openngo"} image={"https://www.mfrashad.com/case-studies/openngo/thumb.webp"} />
         <p className="text-[var(--color-fg-muted)] leading-relaxed mb-6">
           <a href="https://www.mfrashad.com" className={linkCls}>
             Rashad
@@ -129,6 +128,8 @@ export default function RashadPage() {
             <a href="https://instagram.com/rashadventure" className={linkCls}>Instagram</a>
           </li>
         </ul>
+        <p className="text-[var(--color-fg-muted)] leading-relaxed mt-6 mb-3">Read more about how this site was built in this case study.</p>
+        <CaseStudyCard title={"An open directory of Malaysian NGOs that AI assistants can search too"} tagline={"A free directory of 190 Malaysian NGOs and 730 volunteer roles, with a public REST API and an MCP endpoint. Data from wikiimpact.com."} url={"https://www.mfrashad.com/projects/openngo"} image={"https://www.mfrashad.com/case-studies/openngo/thumb.webp"} />
       </main>
       <Footer />
     </div>

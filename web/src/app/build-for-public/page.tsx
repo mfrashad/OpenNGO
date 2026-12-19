@@ -110,7 +110,7 @@ export default function BuildForPublicPage() {
           <li>A public projects board lists the open requests anyone can pick up.</li>
         </ul>
 
-        <h2 className={h2Cls}>Civil-society projects built so far</h2>
+        <h2 className={h2Cls}>Projects built so far</h2>
         <ul className={`${pCls} list-disc pl-5 space-y-2`}>
           {PROJECTS.map(([name, url, desc]) => (
             <li key={url}>

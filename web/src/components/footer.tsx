@@ -26,6 +26,13 @@ export function Footer() {
               buildforpublic.com
             </a>
             {' '}project
+            {' · '}built by{' '}
+            <a
+              href="/people/rashad"
+              className="underline underline-offset-2 hover:text-[var(--color-fg)] transition-colors"
+            >
+              Rashad
+            </a>
           </span>
         </div>
         <p className="text-xs text-[var(--color-fg-muted)]">

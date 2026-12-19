@@ -6,12 +6,12 @@ const URL = 'https://www.openngo.my/build-for-public'
 export const metadata: Metadata = {
   title: 'Build for Public — open-source tech for NGOs',
   description:
-    'Build for Public is a volunteer community that builds open-source tech for the public good, and the community behind Open NGO Directory.',
+    'Build for Public is a volunteer community that builds free, open-source tech for NGOs. Open NGO Directory is part of that work: open infrastructure for Malaysian civil society.',
   alternates: { canonical: URL },
   openGraph: {
     title: 'Build for Public — open-source tech for NGOs | Open NGO Directory Malaysia',
     description:
-      'Build for Public is a volunteer community that builds open-source tech for the public good.',
+      'Open infrastructure for Malaysian civil society: free, open-source tech for NGOs, built by volunteers.',
     url: URL,
   },
 }
@@ -28,7 +28,7 @@ const jsonLd = {
     url: 'https://www.buildforpublic.com',
     logo: 'https://www.openngo.my/people/buildforpublic-logo.png',
     slogan: 'Build in public for the public.',
-    description: 'A volunteer community that builds open-source tech for NGOs and the public good.',
+    description: 'A volunteer community that builds free, open-source tech for NGOs, using AI to make it a few hours of work.',
     founder: { '@id': 'https://www.mfrashad.com/#person' },
     sameAs: [
       'https://x.com/build4public',
@@ -43,13 +43,13 @@ const pCls = 'text-[var(--color-fg-muted)] leading-relaxed mb-5'
 const h2Cls = 'font-semibold text-lg mt-8 mb-3 text-[var(--color-fg)]'
 
 const PROJECTS: [string, string, string][] = [
-  ['Open NGO Directory', 'https://www.openngo.my', 'directory of Malaysian NGOs and volunteer roles with an open API (this site)'],
+  ['Pocket of Pink', 'https://www.pocketofpink.com', 'a youth-led feminist non-profit in Malaysia'],
+  ['Jom Jelas', 'https://www.jomjelas.com', 'a campaign site for the GE16 youth manifesto'],
+  ['VOICE English Initiative', 'https://www.voice-nglish.com', 'an English-learning nonprofit community in Indonesia'],
+  ['TitikLab', 'https://www.titiklab.org', "preserving Bajau Tagunggu' kulintangan music, with Sulimbag Jawtee"],
+  ['Open NGO Directory', 'https://www.openngo.my', 'the open directory and API of Malaysian NGOs and volunteer roles (this site)'],
+  ['Clublist', 'https://www.clublist.my', 'a directory of Malaysian communities and clubs'],
   ['Bookshelf', 'https://bookshelf.buildforpublic.com', 'turns your reading library into a shareable poster'],
-  ['Pocket of Pink', 'https://www.pocketofpink.com', 'website for a youth-led feminist non-profit'],
-  ['TitikLab', 'https://www.titiklab.org', "preserving Bajau Tagunggu' kulintangan music"],
-  ['Jom Jelas', 'https://www.jomjelas.com', 'GE16 youth manifesto campaign site'],
-  ['Clublist', 'https://www.clublist.my', 'directory of Malaysian communities and clubs'],
-  ['VOICE English Initiative', 'https://www.voice-nglish.com', 'English-learning community in Indonesia'],
 ]
 
 export default function BuildForPublicPage() {
@@ -71,13 +71,15 @@ export default function BuildForPublicPage() {
         >
           Build for Public
         </h1>
-        <p className="text-sm text-[var(--color-fg-muted)] mb-6">Build in public for the public.</p>
+        <p className="text-sm text-[var(--color-fg-muted)] mb-6">
+          The volunteer builders behind open infrastructure for Malaysian civil society.
+        </p>
 
         <p className={pCls}>
-          Build for Public is a volunteer community that builds open-source tech for the public good. It
-          connects volunteer builders (developers, designers, students and advocates) with NGOs, nonprofits
-          and community groups that need software but can&apos;t afford to commission it. Projects are free
-          and built in public, and the code stays open.
+          Open NGO Directory exists because civil society runs better when its basic tools are open:
+          a list anyone can search, an API anyone can build on, code anyone can read. That is the idea
+          behind Build for Public, a volunteer community that builds open-source tech for NGOs,
+          nonprofits and community groups, for free and in public.
         </p>
         <p className={pCls}>
           <a href="https://buildforpublic.com" className="inline-flex items-center px-4 py-2 text-sm font-semibold rounded-lg transition-opacity hover:opacity-85" style={{ background: 'var(--color-accent)', color: 'var(--color-surface)' }}>
@@ -85,21 +87,30 @@ export default function BuildForPublicPage() {
           </a>
         </p>
 
-        <h2 className={h2Cls}>Why</h2>
+        <h2 className={h2Cls}>Why now: AI changed the cost</h2>
         <p className={pCls}>
-          Most technology, AI included, is built to capture attention and maximise profit. Build for Public
-          is part of a parallel ecosystem that runs on non-commercial incentives, so the tools communities
-          need get built too.
+          NGOs often have no tech support and can&apos;t afford developers. AI has made building software
+          so cheap that a professional can now build what an NGO needs in 1–3 hours of volunteered time.
+        </p>
+        <p className={pCls}>
+          The work doesn&apos;t end at handover. Volunteers also teach the NGO&apos;s staff to use AI, so they
+          can maintain and update the site themselves instead of depending on a developer.
         </p>
 
-        <h2 className={h2Cls}>How it works</h2>
+        <h2 className={h2Cls}>A parallel, non-commercial way</h2>
+        <p className={pCls}>
+          Most technology, AI included, is built for profit and attention. Build for Public is a parallel
+          route to get the tools communities need built, without a commercial motive.
+        </p>
+
+        <h2 className={h2Cls}>How to take part</h2>
         <ul className={`${pCls} list-disc pl-5 space-y-2`}>
-          <li>Volunteer builders form teams and take on real NGO problems.</li>
-          <li>NGOs bring a problem and a point of contact for a few short review calls; the tool is free and open source.</li>
-          <li>A public projects board lists open NGO requests and ideas anyone can pick up.</li>
+          <li>Volunteers form teams around real NGO problems.</li>
+          <li>NGOs bring a problem and a contact person for a few short calls.</li>
+          <li>A public projects board lists the open requests anyone can pick up.</li>
         </ul>
 
-        <h2 className={h2Cls}>Projects built with Build for Public</h2>
+        <h2 className={h2Cls}>Civil-society projects built so far</h2>
         <ul className={`${pCls} list-disc pl-5 space-y-2`}>
           {PROJECTS.map(([name, url, desc]) => (
             <li key={url}>
@@ -107,9 +118,6 @@ export default function BuildForPublicPage() {
             </li>
           ))}
         </ul>
-        <p className={pCls}>
-          Open NGO Directory is a Build for Public project, made to make Malaysian NGOs and volunteer roles easy to find.
-        </p>
 
         <h2 className={h2Cls}>Founder</h2>
         <p className={pCls}>

@@ -4,9 +4,9 @@ import { Footer } from '@/components/footer'
 const URL = 'https://www.openngo.my/people/rashad'
 
 export const metadata: Metadata = {
-  title: 'Muhammad Fathy Rashad (Rashad)',
+  title: 'Muhammad Fathy Rashad (Rashad) — AI Engineer & Tech-for-Good Builder',
   description:
-    'Muhammad Fathy Rashad (Rashad) is an AI engineer and the co-founder & CTO of Cleve, a venture-backed startup used by over 40,000 people. He built Open NGO Directory as a Build for Public project.',
+    'Rashad, full name Muhammad Fathy Rashad, is a Malaysia-based AI engineer and technical builder working on civic and tech-for-good projects.',
   alternates: { canonical: URL },
   robots: { index: true, follow: true },
 }
@@ -22,7 +22,8 @@ const jsonLd = {
     alternateName: ['Rashad', 'Fathy Rashad', 'mfrashad'],
     url: 'https://www.mfrashad.com',
     image: 'https://www.openngo.my/people/rashad.jpg',
-    jobTitle: 'AI Engineer, Co-founder & CTO at Cleve',
+    jobTitle: 'AI engineer · Tech-for-good builder · Co-founder & CTO at Cleve',
+    knowsAbout: ['Artificial intelligence', 'AI safety', 'Startups', 'Public speaking', 'Open-source software', 'Tech for good'],
     worksFor: { '@type': 'Organization', name: 'Cleve', url: 'https://cleve.ai' },
     sameAs: [
       'https://www.mfrashad.com',
@@ -67,7 +68,7 @@ export default function RashadPage() {
           Muhammad Fathy Rashad
         </h1>
         <p className="text-sm text-[var(--color-fg-muted)] mb-6">
-          Rashad · AI engineer · Co-founder &amp; CTO at Cleve
+          AI engineer · Tech-for-good builder · Co-founder &amp; CTO at Cleve
         </p>
         <p className="text-[var(--color-fg-muted)] leading-relaxed mb-5">
           Rashad built Open NGO Directory as a Build for Public project, to make Malaysian
@@ -77,13 +78,14 @@ export default function RashadPage() {
           <a href="https://www.mfrashad.com" className={linkCls}>
             Rashad
           </a>
-          , full name Muhammad Fathy Rashad, is a Malaysia-based AI engineer who builds open
-          tools for civil society. He founded <a href="/build-for-public" className={linkCls}>Build for Public</a>,
-          a volunteer community that ships open-source tech for NGOs, and is the co-founder &amp; CTO
-          of Cleve (<a href="https://cleve.ai" className={linkCls}>cleve.ai</a>), a venture-backed
-          startup that raised US$110K and is used by over 40,000 people. He published research with
-          MIT on CreativeGAN at 19, has given 30+ talks on AI and technology, judges hackathons, and
-          makes advocacy content on AI safety for 40K+ followers across TikTok, Instagram, LinkedIn and X.
+          , full name Muhammad Fathy Rashad, is a Malaysia-based AI engineer and technical builder
+          working on civic and tech-for-good projects. He founded{' '}
+          <a href="/build-for-public" className={linkCls}>Build for Public</a>, a volunteer community that
+          ships open-source tech for NGOs, and is an entrepreneur in his own right as co-founder &amp; CTO of
+          Cleve (<a href="https://cleve.ai" className={linkCls}>cleve.ai</a>), a venture-backed startup that
+          raised US$110K and is used by over 40,000 people. He published research with MIT on CreativeGAN at
+          19, is a speaker with 30+ talks on AI and technology, judges hackathons, and makes advocacy content
+          on AI safety for 40K+ followers across TikTok, Instagram, LinkedIn and X.
         </p>
         <div className="flex items-center gap-3 mb-6 text-sm text-[var(--color-fg-muted)]">
           <span>Founder of</span>

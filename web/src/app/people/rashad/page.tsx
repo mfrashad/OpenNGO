@@ -107,8 +107,8 @@ export default function RashadPage() {
           working on civic and tech-for-good projects. He founded{' '}
           <a href="/build-for-public" className={linkCls}>Build for Public</a>, a volunteer community that
           ships open-source tech for NGOs, and is an entrepreneur in his own right as co-founder &amp; CTO of
-          Cleve (<a href="https://cleve.ai" className={linkCls}>cleve.ai</a>), a venture-backed startup that
-          raised US$110K and is used by over 40,000 people. He published <a href="https://doi.org/10.1115/DETC2021-68103" className={linkCls}>research with MIT on CreativeGAN</a> at
+          Cleve (<a href="https://cleve.ai" className={linkCls}>cleve.ai</a>), a <a href="https://www.antler.co/blog/antler-backs-7-startups-with-7700-000-pre-seed-funding-in-malaysia" className={linkCls}>venture-backed</a> startup that
+          raised US$110K and is used by over 40,000 people. He published research with MIT on CreativeGAN at
           19, is a speaker with 30+ talks on AI and technology, judges hackathons, and makes advocacy content
           on AI safety that has reached 10M+ views and 40K+ followers (as of December 2026) across TikTok, Instagram, LinkedIn and X.
         </p>

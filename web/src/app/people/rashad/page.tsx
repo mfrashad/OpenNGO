@@ -104,7 +104,7 @@ export default function RashadPage() {
           Cleve (<a href="https://cleve.ai" className={linkCls}>cleve.ai</a>), a venture-backed startup that
           raised US$110K and is used by over 40,000 people. He published research with MIT on CreativeGAN at
           19, is a speaker with 30+ talks on AI and technology, judges hackathons, and makes advocacy content
-          on AI safety for 40K+ followers across TikTok, Instagram, LinkedIn and X.
+          on AI safety that has reached 10M+ views and 40K+ followers across TikTok, Instagram, LinkedIn and X.
         </p>
         <div className="flex items-center gap-3 mb-6 text-sm text-[var(--color-fg-muted)]">
           <span>Founder of</span>

@@ -14,6 +14,7 @@ function buildUrl(path: string, params: Record<string, string | number | undefin
 export async function listCompanies(params: SearchParams = {}): Promise<Company[]> {
   const res = await fetch(buildUrl('/companies', {
     q: params.q,
+    include_english: params.includeEnglish ? 'true' : undefined,
     location: params.location,
     type: params.type,
     category: params.category,

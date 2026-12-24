@@ -1,3 +1,4 @@
+import { englishFor } from './malay-search'
 import type { Company, Job, Listing, TaxonomyTerm, SearchParams } from './types'
 
 interface RawRecord {
@@ -64,7 +65,12 @@ function applyFilters(items: RawRecord[], params: SearchParams): RawRecord[] {
 }
 
 export function listCompanies(params: SearchParams = {}): { items: Company[]; total: number } {
-  const filtered = applyFilters(companiesRaw, params)
+  const english = params.includeEnglish && params.q ? englishFor(params.q) : undefined
+  const matches = applyFilters(companiesRaw, english ? { ...params, q: params.q?.trim() } : params)
+  // Both passes return references to the same records. Merge before pagination.
+  const filtered = english
+    ? [...new Set(matches.concat(applyFilters(companiesRaw, { ...params, q: english })))]
+    : matches
   const total = filtered.length
   const limit = params.limit ?? 24
   const offset = params.offset ?? 0

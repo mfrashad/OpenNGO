@@ -13,6 +13,7 @@ export function GET(req: NextRequest) {
 
   const { items, total } = listCompanies({
     q: s.get('q') ?? undefined,
+    includeEnglish: s.get('include_english') === 'true',
     location: s.get('location') ?? undefined,
     type: s.get('type') ?? undefined,
     category: s.get('category') ?? undefined,

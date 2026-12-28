@@ -52,6 +52,7 @@ export type Listing = Company | Job
 
 export interface SearchParams {
   q?: string
+  includeEnglish?: boolean
   location?: string
   type?: string
   category?: string

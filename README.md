@@ -40,7 +40,7 @@ Base URL: `https://openngo.my/api/v1` · OpenAPI spec: `https://openngo.my/api/o
 
 | Endpoint | Description |
 |----------|-------------|
-| `GET /companies` | List NGOs — params: `q`, `location`, `type`, `category`, `limit`, `offset` |
+| `GET /companies` | List NGOs — params: `q`, `include_english`, `location`, `type`, `category`, `limit`, `offset` |
 | `GET /jobs` | List volunteer roles — params: `q`, `location`, `category`, `limit`, `offset` |
 | `GET /listings/{slug}` | Single NGO or role |
 | `GET /taxonomies/{taxonomy}` | Filter terms — `location`, `category`, `company-type`, `job-qualification`, `job-vacancy-type` |
@@ -90,6 +90,19 @@ make dev
 The frontend reads data from `web/src/data/*.json`. These files are committed and updated via the scraper pipeline — you do not need to run the scraper to develop locally.
 
 ---
+
+## Optional English matches
+
+Search for `pendidikan` in the NGO directory, then select **Include results for “education”** to see additional matches. The equivalent API query is `/api/v1/companies?q=pendidikan&include_english=true`. Both searches use the same filters. Original matches stay first and each NGO appears once before pagination.
+
+Only [listed Malay terms](web/src/lib/malay-search.ts) offer this option. Other queries and volunteer roles keep the existing search behaviour. These are substring matches, so an additional result may not be relevant.
+
+From `web/`, run the comparison against the bundled NGO records and test the search.
+
+```bash
+bun scripts/compare-malay-search.ts
+bun test scripts/malay-search.test.ts
+```
 
 ## Submitting an NGO
 

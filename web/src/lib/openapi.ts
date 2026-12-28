@@ -18,6 +18,7 @@ export const openApiSpec = {
         summary: 'List NGOs',
         parameters: [
           { name: 'q', in: 'query', schema: { type: 'string' }, description: 'Keyword search (name, description)' },
+          { name: 'include_english', in: 'query', schema: { type: 'boolean', default: false }, description: 'For supported Malay queries, append English keyword matches after original matches.' },
           { name: 'location', in: 'query', schema: { type: 'string' }, description: 'Location slug, e.g. "kuala-lumpur"', 'x-taxonomy': 'location' },
           { name: 'type', in: 'query', schema: { type: 'string' }, description: 'Organisation type slug, e.g. "ngo", "social-enterprise"', 'x-taxonomy': 'company-type' },
           { name: 'category', in: 'query', schema: { type: 'string' }, description: 'Cause slug, e.g. "education", "child-poverty"', 'x-taxonomy': 'category' },

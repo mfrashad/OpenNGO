@@ -1,6 +1,7 @@
 'use client'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useRef } from 'react'
 import { useSearchParams } from 'next/navigation'
+import { englishFor } from '@/lib/malay-search'
 import type { Listing } from '@/lib/types'
 import { listCompanies, listJobs } from '@/lib/api'
 import { NgoCard, NgoCardSkeleton } from '@/components/ngo-card'
@@ -20,6 +21,8 @@ export function DirectoryIsland({ initialData }: Props) {
     return tab === 'jobs' ? 'job' : 'company'
   })
 
+  const [includeEnglish, setIncludeEnglish] = useState(false)
+  const english = kind === 'company' ? englishFor(query) : undefined
   const location = searchParams.get('location') ?? ''
   const type = searchParams.get('type') ?? ''
   const category = searchParams.get('category') ?? ''
@@ -29,17 +32,22 @@ export function DirectoryIsland({ initialData }: Props) {
   const [isLoading, setIsLoading] = useState(false)
   const [isLoadingMore, setIsLoadingMore] = useState(false)
 
-  const searchKey = `${query}|${kind}|${location}|${type}|${category}`
+  const searchKey = `${query}|${kind}|${location}|${type}|${category}|${includeEnglish}`
+  const searchVersion = useRef(0)
 
   useEffect(() => {
+    searchVersion.current++
+    setIsLoadingMore(false)
     const isDefault = query === '' && kind === 'company' && location === '' && type === '' && category === ''
     if (isDefault) {
+      setIsLoading(false)
       setResults(initialData)
       setCurrentOffset(initialData.length)
       setHasMore(initialData.length === 24)
       return
     }
 
+    setHasMore(false)
     let cancelled = false
     const timer = setTimeout(async () => {
       setIsLoading(true)
@@ -47,6 +55,7 @@ export function DirectoryIsland({ initialData }: Props) {
         const fetcher = kind === 'company' ? listCompanies : listJobs
         const data = await fetcher({
           q: query || undefined,
+          includeEnglish,
           location: location || undefined,
           type: type || undefined,
           category: category || undefined,
@@ -70,25 +79,32 @@ export function DirectoryIsland({ initialData }: Props) {
   }, [searchKey]) // eslint-disable-line react-hooks/exhaustive-deps
 
   const loadMore = async () => {
+    const version = searchVersion.current
     setIsLoadingMore(true)
     try {
       const fetcher = kind === 'company' ? listCompanies : listJobs
       const more = await fetcher({
         q: query || undefined,
+        includeEnglish,
         location: location || undefined,
         type: type || undefined,
         category: category || undefined,
         limit: 24,
         offset: currentOffset,
       })
+      if (version !== searchVersion.current) return
       setResults(prev => [...prev, ...more])
       setCurrentOffset(prev => prev + more.length)
       setHasMore(more.length === 24)
     } finally {
-      setIsLoadingMore(false)
+      if (version === searchVersion.current) setIsLoadingMore(false)
     }
   }
 
+  const changeQuery = (next: string) => {
+    setQuery(next)
+    setIncludeEnglish(false)
+  }
 
   return (
     <div id="directory">
@@ -97,7 +113,10 @@ export function DirectoryIsland({ initialData }: Props) {
         {(['company', 'job'] as Kind[]).map(k => (
           <button
             key={k}
-            onClick={() => setKind(k)}
+            onClick={() => {
+              if (kind !== k) setIncludeEnglish(false)
+              setKind(k)
+            }}
             className="px-4 py-1.5 text-sm font-medium rounded-full transition-colors"
             style={
               kind === k
@@ -134,12 +153,12 @@ export function DirectoryIsland({ initialData }: Props) {
             type="text"
             placeholder="Search NGOs, causes, locations…"
             value={query}
-            onChange={e => setQuery(e.target.value)}
+            onChange={e => changeQuery(e.target.value)}
             className="flex-1 px-3 py-2.5 text-sm font-medium outline-none bg-transparent text-[var(--color-fg)] placeholder:text-[var(--color-fg-muted)]"
           />
           {query && (
             <button
-              onClick={() => setQuery('')}
+              onClick={() => changeQuery('')}
               className="px-3 text-[var(--color-fg-muted)] hover:text-[var(--color-fg)] text-lg leading-none transition-colors"
               aria-label="Clear search"
             >
@@ -156,6 +175,18 @@ export function DirectoryIsland({ initialData }: Props) {
           Search
         </button>
       </div>
+
+      {english && (
+        <label className="mb-4 flex w-fit cursor-pointer items-center gap-2 text-sm text-[var(--color-fg)]">
+          <input
+            type="checkbox"
+            checked={includeEnglish}
+            onChange={e => setIncludeEnglish(e.target.checked)}
+            className="accent-[var(--color-accent)]"
+          />
+          Include results for “{english}”
+        </label>
+      )}
 
       {/* Grid */}
       {isLoading ? (
@@ -174,7 +205,7 @@ export function DirectoryIsland({ initialData }: Props) {
             {['education', 'environment', 'Kuala Lumpur', 'health'].map(s => (
               <button
                 key={s}
-                onClick={() => setQuery(s)}
+                onClick={() => changeQuery(s)}
                 className="px-3 py-1 text-sm rounded-full transition-colors"
                 style={{ background: 'var(--color-accent-soft)', color: 'var(--color-accent)' }}
               >
